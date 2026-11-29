@@ -51,21 +51,12 @@ local fonts = import 'Fonts.libsonnet';
 
   verticalCandidateStyle:
     {
-      // 纵向候选底部 4 个工具按钮：圆润药丸形（iOS 风格），而不是整行贴边的实心方块。
-      //  - bottomRowHeight 不变（45），胶囊靠上下不对称的 pillInsets 撑出自己的高度，并贴近上方分隔线；
-      //    pillInsets.top 很小，让胶囊顶部几乎贴到这一行的上边缘（紧挨拼音栏分隔线）；
-      //    pillInsets.bottom 略大，避免胶囊贴到键盘最底边；
-      //  - pillCornerRadius = 胶囊可视高度的一半，两端是精确的半圆，不是方块圆角；
-      //  - pillCenterY 是胶囊几何中心相对整行（45pt）的比例，图标的 center 要用这个值，
-      //    不能用默认的整行正中心 0.5，否则图标会跟胶囊的不对称留白错位（偏下）；
-      //  - 按键之间只留 pillGap 的小缝，宽度全部让给胶囊本身（pillWidth），
-      //    避免又扁又矮（宽高比接近 1），也避免缝隙太宽。
-      bottomRowHeight: 45,
-      pillInsets: { top: 1, bottom: 5, left: 6, right: 6 },
-      pillCornerRadius: 19.5,
-      pillCenterY: 0.455556,
-      pillWidth: 94,
-      pillGap: 4,
+      // 纵向候选展开态：候选词列表占左侧大部分宽度，右侧是一列竖排的 4 个功能键
+      // （从上到下：返回 / 退格 / 下一页 / 上一页）。
+      //  - toolColumnWidth：右侧按钮列固定宽度，不随设备宽度变化；
+      //  - toolButtonInsets：每个按钮四周的留白，相邻按键之间的间隙就是靠这个留白撑出来的，
+      //    不需要像之前水平排列时那样额外加间隔格；
+      //  - toolButtonCornerRadius：按钮圆角。
       candidateCollectionStyle: {
         insets: { top: 8, bottom: 8, left: 8, right: 8 },
         backgroundColor: colors.keyboardBackgroundColor,
@@ -73,19 +64,22 @@ local fonts = import 'Fonts.libsonnet';
         maxColumns: 6,
         separatorColor: colors.candidateSeparatorColor,
       },
+      toolColumnWidth: 58,
+      toolButtonInsets: { top: 6, bottom: 6, left: 6, right: 8 },
+      toolButtonCornerRadius: 11,
       pageUpButton: {
         action: { shortcut: '#verticalCandidatesPageUp' },
         systemImageName: 'chevron.up',
         normalColor: colors.toolbarButtonForegroundColor,
         highlightColor: colors.toolbarButtonHighlightedForegroundColor,
-        fontSize: 18,
+        fontSize: 15,
       },
       pageDownButton: {
         action: { shortcut: '#verticalCandidatesPageDown' },
         systemImageName: 'chevron.down',
         normalColor: colors.toolbarButtonForegroundColor,
         highlightColor: colors.toolbarButtonHighlightedForegroundColor,
-        fontSize: 18,
+        fontSize: 15,
       },
       returnButton: {
         action: { shortcut: '#candidatesBarStateToggle' },
@@ -93,7 +87,7 @@ local fonts = import 'Fonts.libsonnet';
         systemImageName: 'chevron.backward',
         normalColor: colors.toolbarButtonForegroundColor,
         highlightColor: colors.toolbarButtonHighlightedForegroundColor,
-        fontSize: 18,
+        fontSize: 15,
       },
     },
 

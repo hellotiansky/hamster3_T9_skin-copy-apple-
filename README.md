@@ -66,7 +66,7 @@
   - 深色模式：始终为系统灰
 
 ### 候选栏
-- **纵向候选底部 4 个按钮**：改为圆润的胶囊形（上一页 / 下一页 / 返回 / 退格），贴近顶部分隔线，图标对准胶囊几何中心；「返回」用倒退箭头，呼应展开按钮的箭头方向。
+- **纵向候选展开态**：候选词列表占左侧大部分宽度，右侧是一列竖排的 4 个圆角功能键，从上到下依次为返回 / 退格 / 下一页 / 上一页；「返回」用倒退箭头，呼应展开按钮的箭头方向。
 
 - **分隔线常显**：刚打开九键、还没输入拼音时，拼音栏与候选词栏之间的分隔线也会显示（与 iOS 原生九键一致）；常态与打字时行高完全相同，开始打字后分隔线位置不变。分隔线颜色取自 iOS 17.6 原生九键截图实测：浅色 `#8C8C8C`，深色为 70% 不透明的黑色（`#000000B3`），粗细 1 像素。数字键盘、26 键的常态顶部区域仍保持空白。
 - **拼音栏**：输入时显示可选拼音（字号竖屏 20 / 横屏 17），点击可筛选候选词
@@ -200,7 +200,7 @@ jsonnet -m . jsonnet/main.jsonnet
 - **九键角标位置**：`T9Keyboard.libsonnet` 顶部的 `t9BadgeY`。竖屏上方数字 / 下方提示的 `y` 为 0.2 / 0.8，横屏为 0.18 / 0.82；`y` 越小越靠上。
 - **`1` 键逗号位置**：`Keyboard.libsonnet` 中 `t9OneButton` 的 `center`（默认 `{ x: 0.5, y: 0.4 }`）。全角逗号字形贴在字框左下角，居中后看起来偏低，所以上移了一点。
 - **26 键角标**：`AlphabeticKeyboard.libsonnet` 的 `newSwipeLetterButton` 统一生成字母键与 `.` 键的上下角标和滑动气泡（`.` 键目前不设上下滑），上方位置在 `topBadgeLabelUpParams`（`y: 0.2`），下方位置在 `bottomBadgeLabelDownParams`（`y: 0.8`）。能输入字符的滑动会弹出气泡，快捷指令不弹。
-- **纵向候选底部按钮**：`Toolbar.libsonnet / T9Keyboard.libsonnet` 的 `verticalCandidateStyle`（`pillInsets` / `pillCornerRadius` / `pillCenterY` / `pillWidth` / `pillGap`），都在 `Constants/Keyboard.libsonnet` 里统一调。
+- **纵向候选右侧按钮列**：`Constants/Keyboard.libsonnet` 的 `verticalCandidateStyle`（`toolColumnWidth` 列宽、`toolButtonInsets` 按键留白、`toolButtonCornerRadius` 圆角）。候选词区域变窄后，如果 `maxColumns`（当前 6）显得太挤，可以调成 5。
 - **分隔线颜色**：`Constants/Colors.libsonnet` 的 `t9PinyinDividerColor`；粗细为顶部行高里的 `dividerHeight`（0.5pt，2 倍屏上正好 1 像素）。
 - **九键常态工具栏**：`T9Keyboard.libsonnet` 的 `t9IdleToolbarLayout`。未打字时元书显示的是 `toolbarLayout`，这里用与横向候选相同的行结构，只放分隔线、其余行留空；改顶部行高时它会自动跟着变。
 - **注意**：在通知的 `foregroundStyle` 里使用 `// JavaScript` 脚本不生效（蓝色块上的文字会消失）。
@@ -217,6 +217,7 @@ jsonnet -m . jsonnet/main.jsonnet
 
 - **v2.15**：
   - 纵向候选底部的上一页 / 下一页 / 返回 / 退格 4 个按钮，改为圆润胶囊形，贴近顶部分隔线；「返回」图标改为倒退箭头。
+  - 又改为：这 4 个按钮从候选词下方移到候选词右侧，纵向排成一列，从上到下为返回 / 退格 / 下一页 / 上一页；按整体比例缩小（列宽、留白、圆角、图标字号一起调小），不单独放大某一项。
 - **v2.14**：
   - 九键：刚打开键盘（未打字）时拼音栏与候选词栏之间的分隔线也常态显示，开始打字后位置不变。
   - 九键顶部分隔线颜色改为与 iOS 17.6 原生一致（浅色 `#8C8C8C`、深色黑色 70%），比之前更清晰。

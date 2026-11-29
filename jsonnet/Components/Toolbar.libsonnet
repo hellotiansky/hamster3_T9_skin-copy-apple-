@@ -80,58 +80,50 @@ local newExpandButton(isDark) = {
 // MARK: - 纵排候选字
 
 local verticalCandidateCollectionViewName = 'verticalCandidates';
-local verticalLastRowStyleName = 'verticalLastRowStyle';
 local verticalCandidatePageUpButtonStyleName = 'verticalPageUpButtonStyle';
 local verticalCandidatePageDownButtonStyleName = 'verticalPageDownButtonStyle';
 local verticalCandidateReturnButtonStyleName = 'verticalReturnButtonStyle';
 local verticalCandidateBackspaceButtonStyleName = 'verticalBackspaceButtonStyle';
 
-// 纵向候选底部 4 个按钮共用的胶囊背景：上下留白不对称，圆角 = 可视高度一半（两端精确半圆）。
-local verticalToolPillBackgroundStyleName = 'verticalToolPillBackgroundStyle';
-local newVerticalToolPillBackgroundStyle(isDark) = {
-  [verticalToolPillBackgroundStyleName]: utils.newGeometryStyle({
-    cornerRadius: keyboardParams.verticalCandidateStyle.pillCornerRadius,
-    insets: keyboardParams.verticalCandidateStyle.pillInsets,
+// 纵向候选展开态：候选词列表占左侧大部分宽度，右侧是一列竖排的 4 个功能键
+// （从上到下：返回 / 退格 / 下一页 / 上一页）。列宽固定，不随设备宽度变化；
+// 按键之间不需要额外的间隔格，每个按键自己的 insets 就在相邻按键间留出间隙。
+local verticalToolColumnStyleName = 'verticalToolColumnStyle';
+local newVerticalToolColumnStyle = {
+  [verticalToolColumnStyleName]: { size: { width: keyboardParams.verticalCandidateStyle.toolColumnWidth } },
+};
+
+local verticalToolButtonBackgroundStyleName = 'verticalToolButtonBackgroundStyle';
+local newVerticalToolButtonBackgroundStyle(isDark) = {
+  [verticalToolButtonBackgroundStyleName]: utils.newGeometryStyle({
+    cornerRadius: keyboardParams.verticalCandidateStyle.toolButtonCornerRadius,
+    insets: keyboardParams.verticalCandidateStyle.toolButtonInsets,
     normalColor: colors.systemButtonBackgroundColor,
     highlightColor: colors.systemButtonHighlightedBackgroundColor,
   }, isDark),
 };
-
-// 按键之间的固定小缝（不随设备宽度变化）；两端的留白格不设宽度，自动吸收剩余空间，把 4 颗胶囊整体居中。
-local verticalToolOuterGapName = 't9VerticalToolOuterGap';
-local verticalToolInnerGapName = 't9VerticalToolInnerGap';
-local newVerticalToolGapStyles = {
-  [verticalToolOuterGapName]: { action: 'none' },
-  [verticalToolInnerGapName]: { action: 'none', size: { width: keyboardParams.verticalCandidateStyle.pillGap } },
-};
-
-// 图标的 center 必须用胶囊自己的几何中心（不对称留白后的中心），不能用整行默认的正中心，
-// 否则图标会跟着胶囊的位置错位（偏下）。
-local pillIconCenter = { x: 0.5, y: keyboardParams.verticalCandidateStyle.pillCenterY };
 
 local verticalCandidatesLayout = [
   {
     HStack: {
       subviews: [
         {
-          Cell: verticalCandidateCollectionViewName,
+          // 同级子项必须是同一种容器类型（这里统一用 VStack），否则元书会把整个区域渲染成空白。
+          VStack: {
+            subviews: [{ Cell: verticalCandidateCollectionViewName }],
+          },
         },
-      ],
-    },
-  },
-  {
-    HStack: {
-      style: verticalLastRowStyleName,
-      subviews: [
-        { Cell: verticalToolOuterGapName },
-        { Cell: verticalCandidatePageUpButtonStyleName },
-        { Cell: verticalToolInnerGapName },
-        { Cell: verticalCandidatePageDownButtonStyleName },
-        { Cell: verticalToolInnerGapName },
-        { Cell: verticalCandidateReturnButtonStyleName },
-        { Cell: verticalToolInnerGapName },
-        { Cell: verticalCandidateBackspaceButtonStyleName },
-        { Cell: verticalToolOuterGapName },
+        {
+          VStack: {
+            style: verticalToolColumnStyleName,
+            subviews: [
+              { Cell: verticalCandidateReturnButtonStyleName },
+              { Cell: verticalCandidateBackspaceButtonStyleName },
+              { Cell: verticalCandidatePageDownButtonStyleName },
+              { Cell: verticalCandidatePageUpButtonStyleName },
+            ],
+          },
+        },
       ],
     },
   },
@@ -157,59 +149,48 @@ local newVerticalCandidateCollectionStyle(isDark) = {
   verticalCandidateStyle: newCandidateStyle(keyboardParams.candidateStyle { insets: { left: 6, right: 6, top: 4, bottom: 4 } }, isDark),
 };
 
-local verticalLastRowStyle = {
-  [verticalLastRowStyleName]:
-    {
-      size: { height: keyboardParams.verticalCandidateStyle.bottomRowHeight },
-    },
-};
-
 
 local newVerticalCandidatePageUpButtonStyle(isDark) = {
   [verticalCandidatePageUpButtonStyleName]:
-    utils.newBackgroundStyle(style=verticalToolPillBackgroundStyleName)
+    utils.newBackgroundStyle(style=verticalToolButtonBackgroundStyleName)
     + utils.newForegroundStyle(style=verticalCandidatePageUpButtonStyleName + 'ForegroundStyle')
     + {
       action: keyboardParams.verticalCandidateStyle.pageUpButton.action,
-      size: { width: keyboardParams.verticalCandidateStyle.pillWidth },
     },
   [verticalCandidatePageUpButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageUpButton { center: pillIconCenter }, isDark),
+    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageUpButton, isDark),
 };
 
 local newVerticalCandidatePageDownButtonStyle(isDark) = {
   [verticalCandidatePageDownButtonStyleName]:
-    utils.newBackgroundStyle(style=verticalToolPillBackgroundStyleName)
+    utils.newBackgroundStyle(style=verticalToolButtonBackgroundStyleName)
     + utils.newForegroundStyle(style=verticalCandidatePageDownButtonStyleName + 'ForegroundStyle')
     + {
       action: keyboardParams.verticalCandidateStyle.pageDownButton.action,
-      size: { width: keyboardParams.verticalCandidateStyle.pillWidth },
     },
   [verticalCandidatePageDownButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageDownButton { center: pillIconCenter }, isDark),
+    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageDownButton, isDark),
 };
 
 
 local newVerticalCandidateReturnButtonStyle(isDark) = {
   [verticalCandidateReturnButtonStyleName]:
-    utils.newBackgroundStyle(style=verticalToolPillBackgroundStyleName)
+    utils.newBackgroundStyle(style=verticalToolButtonBackgroundStyleName)
     + utils.newForegroundStyle(style=verticalCandidateReturnButtonStyleName + 'ForegroundStyle')
     + {
       action: keyboardParams.verticalCandidateStyle.returnButton.action,
-      size: { width: keyboardParams.verticalCandidateStyle.pillWidth },
     },
   [verticalCandidateReturnButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.returnButton { center: pillIconCenter }, isDark),
+    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.returnButton, isDark),
 };
 
 
 local newVerticalCandidateBackspaceButtonStyle(isDark) = {
   [verticalCandidateBackspaceButtonStyleName]:
-    utils.newBackgroundStyle(style=verticalToolPillBackgroundStyleName)
+    utils.newBackgroundStyle(style=verticalToolButtonBackgroundStyleName)
     + utils.newForegroundStyle(style=verticalCandidateBackspaceButtonStyleName + 'ForegroundStyle')
     + {
       action: 'backspace',
-      size: { width: keyboardParams.verticalCandidateStyle.pillWidth },
     },
   [verticalCandidateBackspaceButtonStyleName + 'ForegroundStyle']:
     utils.newSystemImageStyle(
@@ -218,7 +199,6 @@ local newVerticalCandidateBackspaceButtonStyle(isDark) = {
         normalColor: colors.toolbarButtonForegroundColor,
         highlightColor: colors.toolbarButtonHighlightedForegroundColor,
         fontSize: keyboardParams.verticalCandidateStyle.pageUpButton.fontSize,
-        center: pillIconCenter,
       },
       isDark
     ),
@@ -253,13 +233,12 @@ local newToolbar(isDark=false, params={}) =
   + newHorizontalCandidatesCollectionView(isDark)
   + newExpandButton(isDark)
   + newVerticalCandidateCollectionStyle(isDark)
-  + verticalLastRowStyle
   + newVerticalCandidatePageUpButtonStyle(isDark)
   + newVerticalCandidatePageDownButtonStyle(isDark)
   + newVerticalCandidateReturnButtonStyle(isDark)
   + newVerticalCandidateBackspaceButtonStyle(isDark)
-  + newVerticalToolPillBackgroundStyle(isDark)
-  + newVerticalToolGapStyles;
+  + newVerticalToolButtonBackgroundStyle(isDark)
+  + newVerticalToolColumnStyle;
 
 // 导出
 {

@@ -446,22 +446,23 @@ local t9TopArea(isDark=false, isPortrait=true) =
           subviews: topRows + [
             {
               HStack: {
-                subviews: [{ Cell: 'verticalCandidates' }],
-              },
-            },
-            {
-              HStack: {
-                style: 'verticalLastRowStyle',
                 subviews: [
-                  { Cell: 't9VerticalToolOuterGap' },
-                  { Cell: 'verticalPageUpButtonStyle' },
-                  { Cell: 't9VerticalToolInnerGap' },
-                  { Cell: 'verticalPageDownButtonStyle' },
-                  { Cell: 't9VerticalToolInnerGap' },
-                  { Cell: 'verticalReturnButtonStyle' },
-                  { Cell: 't9VerticalToolInnerGap' },
-                  { Cell: 'verticalBackspaceButtonStyle' },
-                  { Cell: 't9VerticalToolOuterGap' },
+                  {
+                    VStack: {
+                      subviews: [{ Cell: 'verticalCandidates' }],
+                    },
+                  },
+                  {
+                    VStack: {
+                      style: 'verticalToolColumnStyle',
+                      subviews: [
+                        { Cell: 'verticalReturnButtonStyle' },
+                        { Cell: 'verticalBackspaceButtonStyle' },
+                        { Cell: 'verticalPageDownButtonStyle' },
+                        { Cell: 'verticalPageUpButtonStyle' },
+                      ],
+                    },
+                  },
                 ],
               },
             },
