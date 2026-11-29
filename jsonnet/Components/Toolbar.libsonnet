@@ -86,6 +86,29 @@ local verticalCandidatePageDownButtonStyleName = 'verticalPageDownButtonStyle';
 local verticalCandidateReturnButtonStyleName = 'verticalReturnButtonStyle';
 local verticalCandidateBackspaceButtonStyleName = 'verticalBackspaceButtonStyle';
 
+// 纵向候选底部 4 个按钮共用的胶囊背景：上下留白不对称，圆角 = 可视高度一半（两端精确半圆）。
+local verticalToolPillBackgroundStyleName = 'verticalToolPillBackgroundStyle';
+local newVerticalToolPillBackgroundStyle(isDark) = {
+  [verticalToolPillBackgroundStyleName]: utils.newGeometryStyle({
+    cornerRadius: keyboardParams.verticalCandidateStyle.pillCornerRadius,
+    insets: keyboardParams.verticalCandidateStyle.pillInsets,
+    normalColor: colors.systemButtonBackgroundColor,
+    highlightColor: colors.systemButtonHighlightedBackgroundColor,
+  }, isDark),
+};
+
+// 按键之间的固定小缝（不随设备宽度变化）；两端的留白格不设宽度，自动吸收剩余空间，把 4 颗胶囊整体居中。
+local verticalToolOuterGapName = 't9VerticalToolOuterGap';
+local verticalToolInnerGapName = 't9VerticalToolInnerGap';
+local newVerticalToolGapStyles = {
+  [verticalToolOuterGapName]: { action: 'none' },
+  [verticalToolInnerGapName]: { action: 'none', size: { width: keyboardParams.verticalCandidateStyle.pillGap } },
+};
+
+// 图标的 center 必须用胶囊自己的几何中心（不对称留白后的中心），不能用整行默认的正中心，
+// 否则图标会跟着胶囊的位置错位（偏下）。
+local pillIconCenter = { x: 0.5, y: keyboardParams.verticalCandidateStyle.pillCenterY };
+
 local verticalCandidatesLayout = [
   {
     HStack: {
@@ -100,18 +123,15 @@ local verticalCandidatesLayout = [
     HStack: {
       style: verticalLastRowStyleName,
       subviews: [
-        {
-          Cell: verticalCandidatePageUpButtonStyleName,
-        },
-        {
-          Cell: verticalCandidatePageDownButtonStyleName,
-        },
-        {
-          Cell: verticalCandidateReturnButtonStyleName,
-        },
-        {
-          Cell: verticalCandidateBackspaceButtonStyleName,
-        },
+        { Cell: verticalToolOuterGapName },
+        { Cell: verticalCandidatePageUpButtonStyleName },
+        { Cell: verticalToolInnerGapName },
+        { Cell: verticalCandidatePageDownButtonStyleName },
+        { Cell: verticalToolInnerGapName },
+        { Cell: verticalCandidateReturnButtonStyleName },
+        { Cell: verticalToolInnerGapName },
+        { Cell: verticalCandidateBackspaceButtonStyleName },
+        { Cell: verticalToolOuterGapName },
       ],
     },
   },
@@ -144,46 +164,52 @@ local verticalLastRowStyle = {
     },
 };
 
+
 local newVerticalCandidatePageUpButtonStyle(isDark) = {
   [verticalCandidatePageUpButtonStyleName]:
-    utils.newBackgroundStyle(style=basicStyle.systemButtonBackgroundStyleName)
+    utils.newBackgroundStyle(style=verticalToolPillBackgroundStyleName)
     + utils.newForegroundStyle(style=verticalCandidatePageUpButtonStyleName + 'ForegroundStyle')
     + {
       action: keyboardParams.verticalCandidateStyle.pageUpButton.action,
+      size: { width: keyboardParams.verticalCandidateStyle.pillWidth },
     },
   [verticalCandidatePageUpButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageUpButton, isDark),
+    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageUpButton { center: pillIconCenter }, isDark),
 };
 
 local newVerticalCandidatePageDownButtonStyle(isDark) = {
   [verticalCandidatePageDownButtonStyleName]:
-    utils.newBackgroundStyle(style=basicStyle.systemButtonBackgroundStyleName)
+    utils.newBackgroundStyle(style=verticalToolPillBackgroundStyleName)
     + utils.newForegroundStyle(style=verticalCandidatePageDownButtonStyleName + 'ForegroundStyle')
     + {
       action: keyboardParams.verticalCandidateStyle.pageDownButton.action,
+      size: { width: keyboardParams.verticalCandidateStyle.pillWidth },
     },
   [verticalCandidatePageDownButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageDownButton, isDark),
+    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.pageDownButton { center: pillIconCenter }, isDark),
 };
 
 
 local newVerticalCandidateReturnButtonStyle(isDark) = {
   [verticalCandidateReturnButtonStyleName]:
-    utils.newBackgroundStyle(style=basicStyle.systemButtonBackgroundStyleName)
+    utils.newBackgroundStyle(style=verticalToolPillBackgroundStyleName)
     + utils.newForegroundStyle(style=verticalCandidateReturnButtonStyleName + 'ForegroundStyle')
     + {
       action: keyboardParams.verticalCandidateStyle.returnButton.action,
+      size: { width: keyboardParams.verticalCandidateStyle.pillWidth },
     },
   [verticalCandidateReturnButtonStyleName + 'ForegroundStyle']:
-    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.returnButton, isDark),
+    utils.newSystemImageStyle(keyboardParams.verticalCandidateStyle.returnButton { center: pillIconCenter }, isDark),
 };
+
 
 local newVerticalCandidateBackspaceButtonStyle(isDark) = {
   [verticalCandidateBackspaceButtonStyleName]:
-    utils.newBackgroundStyle(style=basicStyle.systemButtonBackgroundStyleName)
+    utils.newBackgroundStyle(style=verticalToolPillBackgroundStyleName)
     + utils.newForegroundStyle(style=verticalCandidateBackspaceButtonStyleName + 'ForegroundStyle')
     + {
       action: 'backspace',
+      size: { width: keyboardParams.verticalCandidateStyle.pillWidth },
     },
   [verticalCandidateBackspaceButtonStyleName + 'ForegroundStyle']:
     utils.newSystemImageStyle(
@@ -192,6 +218,7 @@ local newVerticalCandidateBackspaceButtonStyle(isDark) = {
         normalColor: colors.toolbarButtonForegroundColor,
         highlightColor: colors.toolbarButtonHighlightedForegroundColor,
         fontSize: keyboardParams.verticalCandidateStyle.pageUpButton.fontSize,
+        center: pillIconCenter,
       },
       isDark
     ),
@@ -230,7 +257,9 @@ local newToolbar(isDark=false, params={}) =
   + newVerticalCandidatePageUpButtonStyle(isDark)
   + newVerticalCandidatePageDownButtonStyle(isDark)
   + newVerticalCandidateReturnButtonStyle(isDark)
-  + newVerticalCandidateBackspaceButtonStyle(isDark);
+  + newVerticalCandidateBackspaceButtonStyle(isDark)
+  + newVerticalToolPillBackgroundStyle(isDark)
+  + newVerticalToolGapStyles;
 
 // 导出
 {

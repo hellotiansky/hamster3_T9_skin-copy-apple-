@@ -453,10 +453,15 @@ local t9TopArea(isDark=false, isPortrait=true) =
               HStack: {
                 style: 'verticalLastRowStyle',
                 subviews: [
+                  { Cell: 't9VerticalToolOuterGap' },
                   { Cell: 'verticalPageUpButtonStyle' },
+                  { Cell: 't9VerticalToolInnerGap' },
                   { Cell: 'verticalPageDownButtonStyle' },
+                  { Cell: 't9VerticalToolInnerGap' },
                   { Cell: 'verticalReturnButtonStyle' },
+                  { Cell: 't9VerticalToolInnerGap' },
                   { Cell: 'verticalBackspaceButtonStyle' },
+                  { Cell: 't9VerticalToolOuterGap' },
                 ],
               },
             },
