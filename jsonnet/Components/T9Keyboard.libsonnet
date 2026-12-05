@@ -302,6 +302,14 @@ local newKeyLayout(isDark=false, isPortrait=true) =
     isDark,
     params.keyboard.t9RestInputButton.params,
   )
+  + {
+    t9ResetInputButtonPreeditNotification: {
+      notificationType: 'preeditChanged',
+      backgroundStyle: basicStyle.systemButtonBackgroundStyleName,
+      foregroundStyle: 't9ResetInputButtonPreeditForegroundStyle',
+    },
+    t9ResetInputButtonPreeditForegroundStyle: basicStyle.newTextSystemButtonForegroundStyle(isDark, { text: '重输' }),
+  }
   + basicStyle.newSystemButton(
     params.keyboard.t9ConfirmButton.name,
     isDark,
