@@ -125,8 +125,6 @@ local fonts = import 'Fonts.libsonnet';
         action: { symbol: 'q' },
         uppercasedStateAction: { symbol: 'Q' },
         swipeUpAction: { symbol: '1' },
-        swipeDownAction: { shortcut: '#行首' },
-        swipeDownText: '行首',
       },
     },
     wButton: {
@@ -191,8 +189,6 @@ local fonts = import 'Fonts.libsonnet';
         action: { symbol: 'o' },
         uppercasedStateAction: { symbol: 'O' },
         swipeUpAction: { symbol: '9' },
-        swipeDownAction: 'tab',
-        swipeDownText: 'Tab',
       },
     },
     pButton: {
@@ -201,8 +197,6 @@ local fonts = import 'Fonts.libsonnet';
         action: { symbol: 'p' },
         uppercasedStateAction: { symbol: 'P' },
         swipeUpAction: { symbol: '0' },
-        swipeDownAction: { shortcut: '#行尾' },
-        swipeDownText: '行尾',
       },
     },
 
@@ -287,8 +281,7 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { symbol: 'z' },
         uppercasedStateAction: { symbol: 'Z' },
-        swipeDownAction: { shortcut: '#undo' },
-        swipeDownText: '撤销',
+        swipeUpAction: { symbol: '*' },
       },
     },
     xButton: {
@@ -296,8 +289,7 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { symbol: 'x' },
         uppercasedStateAction: { symbol: 'X' },
-        swipeDownAction: { shortcut: '#cut' },
-        swipeDownText: '剪切',
+        swipeUpAction: { symbol: '&' },
       },
     },
     cButton: {
@@ -305,8 +297,7 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { symbol: 'c' },
         uppercasedStateAction: { symbol: 'C' },
-        swipeDownAction: { shortcut: '#copy' },
-        swipeDownText: '复制',
+        swipeUpAction: { symbol: '(' },
       },
     },
     vButton: {
@@ -314,8 +305,7 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { symbol: 'v' },
         uppercasedStateAction: { symbol: 'V' },
-        swipeDownAction: { shortcut: '#paste' },
-        swipeDownText: '粘贴',
+        swipeUpAction: { symbol: ')' },
       },
     },
     bButton: {
@@ -323,8 +313,7 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { symbol: 'b' },
         uppercasedStateAction: { symbol: 'B' },
-        swipeDownAction: { shortcut: '#selectText' },
-        swipeDownText: '全选',
+        swipeUpAction: { symbol: '[' },
       },
     },
     nButton: {
@@ -332,8 +321,7 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { symbol: 'n' },
         uppercasedStateAction: { symbol: 'N' },
-        swipeDownAction: { shortcut: '#deleteText' },
-        swipeDownText: '清空',
+        swipeUpAction: { symbol: ']' },
       },
     },
     mButton: {
@@ -341,8 +329,7 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { symbol: 'm' },
         uppercasedStateAction: { symbol: 'M' },
-        swipeDownAction: { shortcut: '#换行' },
-        swipeDownText: '换行',
+        swipeUpAction: { symbol: ';' },
       },
     },
 
