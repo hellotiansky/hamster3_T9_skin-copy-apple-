@@ -133,7 +133,7 @@
 | 复制 | 复制所选内容 | `doc.on.doc.fill` |
 | 粘贴 | 粘贴剪贴板内容 | `arrow.down.doc.fill` |
 | 清空 | 清空输入框全部文字 | `trash.fill` |
-| 撤销 | 撤销上一步编辑 | `arrow.uturn.right.square.fill` |
+| 撤销 | 撤销上一步编辑 | `arrow.uturn.left.square.fill` |
 | 换行 | 输入换行 | `return.left` |
 | 行尾 | 光标移动到行尾 | `arrow.right.to.line` |
 
@@ -243,6 +243,8 @@ jsonnet -m . jsonnet/main.jsonnet
 - 发布包包含 `config.yaml`、`demo.png`、`README.md`、`light/`、`dark/`、`jsonnet/`。
 
 ## 版本更新
+
+- **v2.18**：「撤销」图标改为 `arrow.uturn.left.square.fill`（原为 `arrow.uturn.right.square.fill`），语义上更贴近"撤回上一步"的左转箭头。
 
 - **v2.17**：26 键顶部功能图标工具栏改为每个图标带独立键帽色块（复用字母键的背景样式），不再是默认透明底，视觉上和字母键更统一协调。
 

@@ -29,7 +29,7 @@ local functionToolbarIcons = [
   { name: 'funcCopyButton', systemImageName: 'doc.on.doc.fill', action: { shortcut: '#copy' }, hintText: '复制' },
   { name: 'funcPasteButton', systemImageName: 'arrow.down.doc.fill', action: { shortcut: '#paste' }, hintText: '粘贴' },
   { name: 'funcClearButton', systemImageName: 'trash.fill', action: { shortcut: '#deleteText' }, hintText: '清空' },
-  { name: 'funcUndoButton', systemImageName: 'arrow.uturn.right.square.fill', action: { shortcut: '#undo' }, hintText: '撤销' },
+  { name: 'funcUndoButton', systemImageName: 'arrow.uturn.left.square.fill', action: { shortcut: '#undo' }, hintText: '撤销' },
   { name: 'funcNewlineButton', systemImageName: 'return.left', action: { shortcut: '#换行' }, hintText: '换行' },
   { name: 'funcLineEndButton', systemImageName: 'arrow.right.to.line', action: { shortcut: '#行尾' }, hintText: '行尾' },
 ];
