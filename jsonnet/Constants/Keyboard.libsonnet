@@ -271,7 +271,7 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { symbol: 'l' },
         uppercasedStateAction: { symbol: 'L' },
-        swipeUpAction: { symbol: '"' },
+        swipeUpAction: { symbol: '\\' },
       },
     },
 
@@ -415,9 +415,9 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '2' },
         swipeUpAction: { symbol: '2' },
-        // 下滑：光标到行首
-        swipeDownAction: { shortcut: '#行首' },
-        swipeDownText: '行首',
+        // 下滑：Tab（键面下方显示文字 Tab，与 26 键 o 键一致）
+        swipeDownAction: 'tab',
+        swipeDownText: 'Tab',
         text: 'ABC',
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -427,9 +427,9 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '3' },
         swipeUpAction: { symbol: '3' },
-        // 下滑：光标到行尾
-        swipeDownAction: { shortcut: '#行尾' },
-        swipeDownText: '行尾',
+        // 下滑：粘贴
+        swipeDownAction: { shortcut: '#paste' },
+        swipeDownText: '粘贴',
         text: 'DEF',
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -439,9 +439,9 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '4' },
         swipeUpAction: { symbol: '4' },
-        // 下滑：全选
-        swipeDownAction: { shortcut: '#selectText' },
-        swipeDownText: '全选',
+        // 下滑：换行
+        swipeDownAction: { shortcut: '#换行' },
+        swipeDownText: '换行',
         text: 'GHI',
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -451,9 +451,9 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '5' },
         swipeUpAction: { symbol: '5' },
-        // 下滑：复制
-        swipeDownAction: { shortcut: '#copy' },
-        swipeDownText: '复制',
+        // 下滑：光标到行首
+        swipeDownAction: { shortcut: '#行首' },
+        swipeDownText: '行首',
         text: 'JKL',
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -463,9 +463,9 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '6' },
         swipeUpAction: { symbol: '6' },
-        // 下滑：粘贴
-        swipeDownAction: { shortcut: '#paste' },
-        swipeDownText: '粘贴',
+        // 下滑：光标到行尾
+        swipeDownAction: { shortcut: '#行尾' },
+        swipeDownText: '行尾',
         text: 'MNO',
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -475,9 +475,9 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '7' },
         swipeUpAction: { symbol: '7' },
-        // 下滑：换行
-        swipeDownAction: { shortcut: '#换行' },
-        swipeDownText: '换行',
+        // 下滑：全选
+        swipeDownAction: { shortcut: '#selectText' },
+        swipeDownText: '全选',
         text: 'PQRS',
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -499,9 +499,9 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '9' },
         swipeUpAction: { symbol: '9' },
-        // 下滑：Tab（键面下方显示文字 Tab，与 26 键 o 键一致）
-        swipeDownAction: 'tab',
-        swipeDownText: 'Tab',
+        // 下滑：复制
+        swipeDownAction: { shortcut: '#copy' },
+        swipeDownText: '复制',
         text: 'WXYZ',
         fontSize: fonts.t9ButtonTextFontSize,
       },
