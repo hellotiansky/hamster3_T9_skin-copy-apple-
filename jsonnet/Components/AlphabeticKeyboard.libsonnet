@@ -34,6 +34,66 @@ local functionToolbarIcons = [
   { name: 'funcLineEndButton', systemImageName: 'arrow.right.to.line', action: { shortcut: '#行尾' }, hintText: '行尾' },
 ];
 
+// MARK: - 顶部音节占位行左右两端「元书设置」「收起键盘」按钮
+// 原本完全空白的音节占位行（t9PinyinRowStyle）左右两端放这两个按钮，中间透明占位格
+// 自动填满剩余空间；与 T9 拼音键盘工具栏左右按钮完全同款（同样的图标、动作、宽度比例
+// 0.2、近乎透明的工具栏底色背景），下方候选词行仍是原来的 10 个编辑功能图标，不受影响。
+local funcSettingsButtonName = 'funcSettingsButton';
+local newFuncSettingsButton(isDark) = {
+  [funcSettingsButtonName]: {
+    size: { width: { percentage: 0.2 } },
+    backgroundStyle: basicStyle.keyboardBackgroundStyleName,
+    foregroundStyle: funcSettingsButtonName + 'ForegroundStyle',
+    hintStyle: funcSettingsButtonName + 'HintStyle',
+    action: { shortcut: '#keyboardMenu' },
+  },
+  [funcSettingsButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
+    systemImageName: 'slider.horizontal.3',
+    normalColor: colors.toolbarButtonForegroundColor,
+    highlightColor: colors.toolbarButtonHighlightedForegroundColor,
+    fontSize: fonts.toolbarButtonImageFontSize,
+  }, isDark),
+  [funcSettingsButtonName + 'HintStyle']: {
+    size: { width: 56, height: 40 },
+    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
+    foregroundStyle: funcSettingsButtonName + 'HintForegroundStyle',
+  },
+  [funcSettingsButtonName + 'HintForegroundStyle']: utils.newTextStyle({
+    text: '元书设置',
+    fontSize: fonts.toolbarButtonTextFontSize,
+    fontWeight: 'medium',
+    normalColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+};
+
+local funcDismissButtonName = 'funcDismissButton';
+local newFuncDismissButton(isDark) = {
+  [funcDismissButtonName]: {
+    size: { width: { percentage: 0.2 } },
+    backgroundStyle: basicStyle.keyboardBackgroundStyleName,
+    foregroundStyle: funcDismissButtonName + 'ForegroundStyle',
+    hintStyle: funcDismissButtonName + 'HintStyle',
+    action: 'dismissKeyboard',
+  },
+  [funcDismissButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
+    systemImageName: 'keyboard.chevron.compact.down',
+    normalColor: colors.toolbarButtonForegroundColor,
+    highlightColor: colors.toolbarButtonHighlightedForegroundColor,
+    fontSize: fonts.toolbarButtonImageFontSize,
+  }, isDark),
+  [funcDismissButtonName + 'HintStyle']: {
+    size: { width: 56, height: 40 },
+    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
+    foregroundStyle: funcDismissButtonName + 'HintForegroundStyle',
+  },
+  [funcDismissButtonName + 'HintForegroundStyle']: utils.newTextStyle({
+    text: '收起键盘',
+    fontSize: fonts.toolbarButtonTextFontSize,
+    fontWeight: 'medium',
+    normalColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+};
+
 // 功能图标按钮的背景直接复用字母键同一套背景样式（basicStyle.alphabeticButtonBackgroundStyleName），
 // 颜色、圆角、按下反馈都与常规按键完全一致（浅色白底 / 深色灰底），
 // 每个图标自成一个独立的键帽色块，彼此之间有留白区分，整体看起来统一协调。
@@ -91,7 +151,12 @@ local functionToolbarLayout = [
   {
     VStack: {
       subviews: [
-        { HStack: { style: 't9PinyinRowStyle', subviews: [{ Cell: 't9PinyinDividerSpacer' }] } },
+        {
+          HStack: {
+            style: 't9PinyinRowStyle',
+            subviews: [{ Cell: funcSettingsButtonName }, { Cell: 't9PinyinDividerSpacer' }, { Cell: funcDismissButtonName }],
+          },
+        },
         { HStack: { style: 't9PinyinDividerRowStyle', subviews: [{ Cell: 't9PinyinDividerSpacer' }] } },
         { HStack: { style: 't9PinyinDividerSpacerRowStyle', subviews: [{ Cell: 't9PinyinDividerSpacer' }] } },
         {
@@ -778,10 +843,13 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
     // 与 T9 拼音键盘共用顶部区域（预编辑 + 音节栏 + 候选词栏），三种键盘总高度一致：
     // 来回切换时键盘高度不变（不卡顿、无落差），T9 打字中切过来时候选词也不会叠到按键上。
     t9Keyboard.topArea(isDark, isPortrait)
-    // 26 键顶部空闲工具栏：放 10 个功能图标按钮（见上方 functionToolbarLayout），
+    // 26 键顶部空闲工具栏：候选词行放 10 个功能图标按钮，音节占位行左右两端放
+    // 「元书设置」「收起键盘」（见上方 functionToolbarLayout）；
     // 替换原来挂在字母键下滑手势上的行首/行尾/Tab/撤销/剪切/复制/粘贴/全选/清空/换行。
     + { toolbarLayout: functionToolbarLayout }
     + newFunctionToolbarButtons(isDark)
+    + newFuncSettingsButton(isDark)
+    + newFuncDismissButton(isDark)
     + basicStyle.newKeyboardBackgroundStyle(isDark)
     + basicStyle.newAlphabeticButtonBackgroundStyle(isDark, extraParams)
     + basicStyle.newAlphabeticButtonHintStyle(isDark)
