@@ -38,13 +38,13 @@ local functionToolbarIcons = [
 // 原本完全空白的音节占位行（t9PinyinRowStyle）左右两端放这两个按钮，中间透明占位格
 // 自动填满剩余空间；与 T9 拼音键盘工具栏左右按钮完全同款（同样的图标、动作、宽度比例
 // 0.2、近乎透明的工具栏底色背景），下方候选词行仍是原来的 10 个编辑功能图标，不受影响。
+// 「元书设置」「收起键盘」不设点按气泡。
 local funcSettingsButtonName = 'funcSettingsButton';
 local newFuncSettingsButton(isDark) = {
   [funcSettingsButtonName]: {
     size: { width: { percentage: 0.2 } },
     backgroundStyle: basicStyle.keyboardBackgroundStyleName,
     foregroundStyle: funcSettingsButtonName + 'ForegroundStyle',
-    hintStyle: funcSettingsButtonName + 'HintStyle',
     action: { shortcut: '#keyboardMenu' },
   },
   [funcSettingsButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
@@ -52,17 +52,6 @@ local newFuncSettingsButton(isDark) = {
     normalColor: colors.toolbarButtonForegroundColor,
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
     fontSize: fonts.toolbarButtonImageFontSize,
-  }, isDark),
-  [funcSettingsButtonName + 'HintStyle']: {
-    size: { width: 56, height: 40 },
-    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
-    foregroundStyle: funcSettingsButtonName + 'HintForegroundStyle',
-  },
-  [funcSettingsButtonName + 'HintForegroundStyle']: utils.newTextStyle({
-    text: '元书设置',
-    fontSize: fonts.toolbarButtonTextFontSize,
-    fontWeight: 'medium',
-    normalColor: colors.standardCalloutForegroundColor,
   }, isDark),
 };
 
@@ -72,7 +61,6 @@ local newFuncDismissButton(isDark) = {
     size: { width: { percentage: 0.2 } },
     backgroundStyle: basicStyle.keyboardBackgroundStyleName,
     foregroundStyle: funcDismissButtonName + 'ForegroundStyle',
-    hintStyle: funcDismissButtonName + 'HintStyle',
     action: 'dismissKeyboard',
   },
   [funcDismissButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
@@ -80,17 +68,6 @@ local newFuncDismissButton(isDark) = {
     normalColor: colors.toolbarButtonForegroundColor,
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
     fontSize: fonts.toolbarButtonImageFontSize,
-  }, isDark),
-  [funcDismissButtonName + 'HintStyle']: {
-    size: { width: 56, height: 40 },
-    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
-    foregroundStyle: funcDismissButtonName + 'HintForegroundStyle',
-  },
-  [funcDismissButtonName + 'HintForegroundStyle']: utils.newTextStyle({
-    text: '收起键盘',
-    fontSize: fonts.toolbarButtonTextFontSize,
-    fontWeight: 'medium',
-    normalColor: colors.standardCalloutForegroundColor,
   }, isDark),
 };
 
@@ -766,6 +743,8 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
 
   + newSwipeLetterButton(isDark, params.keyboard.mButton)
 
+  // 26 键删除键：上滑清空、下滑撤销（与九键删除键功能一致），
+  // 键面只保留删除图标，不显示「清空」「撤销」角标（滑动时弹气泡提示）；数字键盘的删除键不受影响。
   + basicStyle.newSystemButton(
     params.keyboard.backspaceButton.name,
     isDark,
@@ -774,8 +753,35 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
         { width: { percentage: 0.15 } },
       bounds:
         { width: '151/168.75', alignment: 'right' },
-    } + params.keyboard.backspaceButton.params,
+    } + params.keyboard.backspaceButton.params + {
+      swipeUpAction: { shortcut: '#deleteText' },
+      swipeDownAction: { shortcut: '#undo' },
+    },
   )
+  // 删除键气泡：上滑弹「清空」、下滑弹「撤销」，点按不弹气泡。
+  // 气泡底色不放在 hintStyle.backgroundStyle（点按时也会画出来，成为空白气泡），
+  // 而是作为滑动前景数组的第一层（alphabeticHintBackgroundStyle + 文字），只在滑动时出现；
+  // hintStyle 本身不设 backgroundStyle / foregroundStyle，点按时什么都不画。
+  + {
+    [params.keyboard.backspaceButton.name]+: {
+      hintStyle: params.keyboard.backspaceButton.name + 'HintStyle',
+    },
+    [params.keyboard.backspaceButton.name + 'HintStyle']: {
+      size: { width: 60, height: 50 },
+      swipeUpForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.backspaceButton.name + 'SwipeUpHintForegroundStyle',
+      ],
+      swipeDownForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.backspaceButton.name + 'SwipeDownHintForegroundStyle',
+      ],
+    },
+    [params.keyboard.backspaceButton.name + 'SwipeUpHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '清空' },
+    [params.keyboard.backspaceButton.name + 'SwipeDownHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '撤销' },
+  }
 
   // Fourth Row
 

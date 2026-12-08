@@ -276,27 +276,36 @@ local newKeyLayout(isDark=false, isPortrait=true) =
     isDark,
     params.keyboard.numericButton.params
   )
-  // 删除键：上滑清空、下滑撤销，键面正上方 / 正下方显示提示（只用于九键）
+  // 删除键：上滑清空、下滑撤销（只用于九键）。键面只保留删除图标，不显示「清空」「撤销」角标，
+  // 滑动时由下方的气泡提示（与 26 键删除键一致）。
   + basicStyle.newSystemButton(
     params.keyboard.t9BackspaceButton.name,
     isDark,
-    params.keyboard.t9BackspaceButton.params {
-      foregroundStyle: [
-        params.keyboard.t9BackspaceButton.name + 'ForegroundStyle',
-        params.keyboard.t9BackspaceButton.name + 'SwipeUpForegroundStyle',
-        params.keyboard.t9BackspaceButton.name + 'SwipeDownForegroundStyle',
+    params.keyboard.t9BackspaceButton.params,
+  )
+
+  // 九键删除键气泡：上滑弹「清空」、下滑弹「撤销」，点按不弹气泡（与 26 键删除键同一写法）。
+  // 气泡底色作为滑动前景数组的第一层，hintStyle 本身不设 backgroundStyle / foregroundStyle。
+  + {
+    [params.keyboard.t9BackspaceButton.name]+: {
+      hintStyle: params.keyboard.t9BackspaceButton.name + 'HintStyle',
+    },
+    [params.keyboard.t9BackspaceButton.name + 'HintStyle']: {
+      size: { width: 60, height: 50 },
+      swipeUpForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.t9BackspaceButton.name + 'SwipeUpHintForegroundStyle',
+      ],
+      swipeDownForegroundStyle: [
+        basicStyle.alphabeticHintBackgroundStyleName,
+        params.keyboard.t9BackspaceButton.name + 'SwipeDownHintForegroundStyle',
       ],
     },
-  )
-  + {
-    [params.keyboard.t9BackspaceButton.name + 'SwipeUpForegroundStyle']:
-      basicStyle.newAlphabeticButtonSwipeForegroundStyle(isDark, {
-        text: params.keyboard.t9BackspaceButton.params.swipeUpText,
-        center: { x: 0.5, y: t9BadgeY(isPortrait).top },
-        fontSize: fonts.iPhone.button.doubleLabelSmallFontSize,
-      }),
+    [params.keyboard.t9BackspaceButton.name + 'SwipeUpHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '清空' },
+    [params.keyboard.t9BackspaceButton.name + 'SwipeDownHintForegroundStyle']:
+      basicStyle.newAlphabeticButtonHintStyle(isDark, { fontSize: 20 }) + { text: '撤销' },
   }
-  + createSwipeDownLabelForegroundStyle(isDark, params.keyboard.t9BackspaceButton, isPortrait)
   + basicStyle.newSystemButton(
     params.keyboard.t9RestInputButton.name,
     isDark,
@@ -497,7 +506,6 @@ local newT9SettingsButton(isDark) = {
     // 背景用工具栏底色（几乎透明），不用字母键的白色/灰色按键色块，让图标融入工具栏背景。
     backgroundStyle: basicStyle.keyboardBackgroundStyleName,
     foregroundStyle: t9SettingsButtonName + 'ForegroundStyle',
-    hintStyle: t9SettingsButtonName + 'HintStyle',
     action: { shortcut: '#keyboardMenu' },
   },
   [t9SettingsButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
@@ -505,17 +513,6 @@ local newT9SettingsButton(isDark) = {
     normalColor: colors.toolbarButtonForegroundColor,
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
     fontSize: fonts.toolbarButtonImageFontSize,
-  }, isDark),
-  [t9SettingsButtonName + 'HintStyle']: {
-    size: { width: 56, height: 40 },
-    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
-    foregroundStyle: t9SettingsButtonName + 'HintForegroundStyle',
-  },
-  [t9SettingsButtonName + 'HintForegroundStyle']: utils.newTextStyle({
-    text: '元书设置',
-    fontSize: fonts.toolbarButtonTextFontSize,
-    fontWeight: 'medium',
-    normalColor: colors.standardCalloutForegroundColor,
   }, isDark),
 };
 
@@ -531,7 +528,6 @@ local newT9DismissButton(isDark) = {
     // 背景同样用工具栏底色，与左侧设置按钮风格一致。
     backgroundStyle: basicStyle.keyboardBackgroundStyleName,
     foregroundStyle: t9DismissButtonName + 'ForegroundStyle',
-    hintStyle: t9DismissButtonName + 'HintStyle',
     action: 'dismissKeyboard',
   },
   [t9DismissButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
@@ -539,17 +535,6 @@ local newT9DismissButton(isDark) = {
     normalColor: colors.toolbarButtonForegroundColor,
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
     fontSize: fonts.toolbarButtonImageFontSize,
-  }, isDark),
-  [t9DismissButtonName + 'HintStyle']: {
-    size: { width: 56, height: 40 },
-    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
-    foregroundStyle: t9DismissButtonName + 'HintForegroundStyle',
-  },
-  [t9DismissButtonName + 'HintForegroundStyle']: utils.newTextStyle({
-    text: '收起键盘',
-    fontSize: fonts.toolbarButtonTextFontSize,
-    fontWeight: 'medium',
-    normalColor: colors.standardCalloutForegroundColor,
   }, isDark),
 };
 
