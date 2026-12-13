@@ -10,3 +10,4 @@ pinyin:
   phone:
     landscape: "landscapePinyin"
     portrait: "portraitPinyin"
+schemaVersion: 2

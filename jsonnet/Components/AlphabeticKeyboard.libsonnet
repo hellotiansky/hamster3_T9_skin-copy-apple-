@@ -148,59 +148,8 @@ local functionToolbarLayout = [
 ];
 
 
-// 26 键英文输入直接上屏，不经过 preedit；监听实际发出的字母（含大写）和句号动作。
-local alphabeticKeyboardActionSymbols = {
-  a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f', g: 'g',
-  h: 'h', i: 'i', j: 'j', k: 'k', l: 'l', m: 'm', n: 'n',
-  o: 'o', p: 'p', q: 'q', r: 'r', s: 's', t: 't', u: 'u',
-  v: 'v', w: 'w', x: 'x', y: 'y', z: 'z',
-  A: 'A', B: 'B', C: 'C', D: 'D', E: 'E', F: 'F', G: 'G',
-  H: 'H', I: 'I', J: 'J', K: 'K', L: 'L', M: 'M', N: 'N',
-  O: 'O', P: 'P', Q: 'Q', R: 'R', S: 'S', T: 'T', U: 'U',
-  V: 'V', W: 'W', X: 'X', Y: 'Y', Z: 'Z',
-  period: '.',
-};
-
-local alphabeticKeyboardActionNotificationNames = [
-  'alphabeticKeyboardAction' + name
-  for name in std.objectFields(alphabeticKeyboardActionSymbols)
-];
-
-// 蓝色态回车文字写法：
-//  'variable'  ：直接使用一个白字样式，text 为 $returnKeyType（keyboardAction 通知里可正常取到
-//                回车类型）。不再为每个字母通知重复写 12 条条件样式，浅色 26 键文件约减半，
-//                与 T9 之间互相切换更灵敏。
-//  'conditions'：原写法，每个通知都带 12 条 $returnKeyType 条件样式。
-// 注：T9 的 preeditChanged 通知里取不到回车类型，T9 仍使用条件样式，不受此开关影响。
-// 注：不要用 // JavaScript getText() 写在通知的 foregroundStyle 里，实测不生效（文字消失）。
-local enterBlueForegroundMode = 'variable';
-local alphabeticEnterBlueTextStyleName = 'alphabeticEnterBlueTextStyle';
-
-local alphabeticEnterBlueForegroundStyle =
-  if enterBlueForegroundMode == 'variable'
-  then alphabeticEnterBlueTextStyleName
-  else basicStyle.t9ConfirmBlueForegroundStyleConditions;
-
-local alphabeticKeyboardActionNotifications = {
-  ['alphabeticKeyboardAction' + name]: {
-    notificationType: 'keyboardAction',
-    notificationKeyboardAction: { symbol: alphabeticKeyboardActionSymbols[name] },
-    lockedNotificationMatchState: true,
-    backgroundStyle: basicStyle.blueButtonBackgroundStyleName,
-    foregroundStyle: alphabeticEnterBlueForegroundStyle,
-  }
-  for name in std.objectFields(alphabeticKeyboardActionSymbols)
-};
-
-local newAlphabeticEnterBlueTextStyles(isDark=false) =
-  if enterBlueForegroundMode == 'variable' then
-    {
-      [alphabeticEnterBlueTextStyleName]: basicStyle.newT9ConfirmBlueTextStyles(isDark)[basicStyle.t9ConfirmBlueTextStylePrefix + '0'] {
-        text: '$returnKeyType',
-      },
-    }
-  else
-    basicStyle.newT9ConfirmBlueTextStyles(isDark);
+// 回车：Schema v2 直接用 hasText / returnKeyEnabled 判断输入框内容，
+// 不再需要 v1 的 53 条按键监听通知 + 锁定蓝色（规则见 BasicStyle.newEnterButtonStateParams）。
 
 local hintStyle = {
   hintStyle: {
@@ -744,7 +693,7 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
   + newSwipeLetterButton(isDark, params.keyboard.mButton)
 
   // 26 键删除键：上滑清空、下滑撤销（与九键删除键功能一致），
-  // 键面只保留删除图标，不显示「清空」「撤销」角标（滑动时弹气泡提示）；数字键盘的删除键不受影响。
+  // 键面只保留删除图标，不显示「清空」「撤销」角标（滑动时弹气泡提示）；九键、数字键盘的删除键也是同样的操作。
   + basicStyle.newSystemButton(
     params.keyboard.backspaceButton.name,
     isDark,
@@ -830,11 +779,9 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
     {
       size:
         { width: { percentage: 0.2 } },
-    } + params.keyboard.enterButton.params {
-      notification:
-        ['returnKeyTypeChangedNotification']
-        + (if isDark then [] else alphabeticKeyboardActionNotificationNames),
-    }
+    } + params.keyboard.enterButton.params
+    // 浅色：有内容且非换行类型时变蓝；深色始终灰色；空框禁用（Schema v2 states）
+    + basicStyle.newEnterButtonStateParams(isDark)
   )
 ;
 
@@ -864,10 +811,6 @@ local newKeyLayout(isDark=false, isPortrait=true, addSemicolon=true) =
     + basicStyle.newAlphabeticHintBackgroundStyle(isDark, { cornerRadius: 10 })
     + newKeyLayout(isDark, isPortrait, addSemicolon)
     + basicStyle.newEnterButtonForegroundStyle(isDark, params.keyboard.enterButton.params)
-    + (if isDark then {} else newAlphabeticEnterBlueTextStyles(isDark))
-    + basicStyle.newCommitCandidateForegroundStyle(isDark, { text: '选定' })
-    // Notifications
-    + basicStyle.returnKeyboardTypeChangedNotification
-    + (if isDark then {} else alphabeticKeyboardActionNotifications)
-    + basicStyle.preeditChangedForSpaceButtonNotification,
+    + (if isDark then {} else basicStyle.newBlueButtonForegroundStyle(isDark, params.keyboard.enterButton.params))
+    + basicStyle.newCommitCandidateForegroundStyle(isDark, { text: '选定' }),
 }

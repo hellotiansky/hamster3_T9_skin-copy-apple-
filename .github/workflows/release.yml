@@ -165,7 +165,7 @@ jobs:
             echo ""
             echo "下载 \`hamster3_T9_skin_copy_ios.cskin\`，分享到元书 App 导入即可。"
             echo ""
-            echo "- 需要元书 1.6.0 或更高版本"
+            echo "- 需要支持皮肤 Schema v2 的元书版本"
             echo "- 输入方案请选择「中文九键」"
             echo "- 皮肤名称：hamster3_T9_skin_copy_ios"
             echo ""

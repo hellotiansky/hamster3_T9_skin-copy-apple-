@@ -31,6 +31,8 @@ local lightLandscapeNumericFileContent = landscapeNumeric.new(isDark=false, isPo
 local darkLandscapeNumericFileContent = landscapeNumeric.new(isDark=true, isPortrait=false);
 
 local config = {
+  // 声明皮肤规范版本：元书按 Schema v2 读取，不再触发 v1 → v2 自动升级
+  schemaVersion: 2,
   pinyin: {
     phone: {
       portrait: portraitPinyinFileName,

@@ -116,10 +116,17 @@ local newSystemButtonBackgroundStyle(isDark=false, params={}) = {
 };
 
 local enterButtonForegroundStyleName = 'enterButtonForegroundStyle';
+local enterButtonDisabledForegroundStyleName = 'enterButtonDisabledForegroundStyle';
 local newEnterButtonForegroundStyle(isDark=false, params={}) = {
   [enterButtonForegroundStyleName]: utils.newTextStyle({
     normalColor: colors.systemButtonForegroundColor,
     highlightColor: colors.systemButtonHighlightedForegroundColor,
+    fontSize: fonts.systemButtonTextFontSize,
+  } + params, isDark) + getKeyboardActionText(params),
+  // 空框禁用回车时的文字：颜色淡化（v2 的 disabled 只拦截交互、不改外观，必须显式指定禁用样式）
+  [enterButtonDisabledForegroundStyleName]: utils.newTextStyle({
+    normalColor: colors.labelColor.tertiary,
+    highlightColor: colors.labelColor.tertiary,
     fontSize: fonts.systemButtonTextFontSize,
   } + params, isDark) + getKeyboardActionText(params),
 };
@@ -135,49 +142,51 @@ local newBlueButtonBackgroundStyle(isDark=false, params={}) = {
   } + params, isDark),
 };
 
-// 九键确认键蓝色状态下的文案。
-// 注意：preeditChanged 通知的上下文里没有回车键类型，
-// 直接使用 `$returnKeyType` 会回落成固定「确定」，
-// 因此这里按系统回车键类型（UIReturnKeyType 原始值）生成条件样式，
-// 每种类型对应一份固定文案的白字样式。
-// 索引与 UIReturnKeyType 原始值一致：
-// 0 default / 1 go / 2 google / 3 join / 4 next / 5 route
-// 6 search / 7 send / 8 yahoo / 9 done / 10 emergencyCall / 11 continue
-local t9ConfirmBlueLabelByReturnKey = [
-  '换行',
-  '前往',
-  'Google',
-  '加入',
-  'next',
-  'route',
-  '搜索',
-  '发送',
-  'Yahoo',
-  '完成',
-  'emergencyCall',
-  'continue',
-];
-
-local t9ConfirmBlueTextStylePrefix = 't9ConfirmBlueTextStyle';
-
-local newT9ConfirmBlueTextStyles(isDark=false) = {
-  [t9ConfirmBlueTextStylePrefix + std.toString(i)]: utils.newTextStyle({
+// 回车 / 确认键蓝色状态下的白字：Schema v2 的 states 里 $returnKeyType 能正确取到回车类型，
+// 打字中还会自动显示「确定」，不再需要按回车类型逐条生成 12 种固定文字样式。
+local blueButtonForegroundStyleName = 'blueButtonForegroundStyle';
+local newBlueButtonForegroundStyle(isDark=false, params={}) = {
+  [blueButtonForegroundStyleName]: utils.newTextStyle({
     normalColor: colors.blueButtonForegroundColor,
     highlightColor: colors.blueButtonHighlightedForegroundColor,
     fontSize: fonts.systemButtonTextFontSize,
-    text: t9ConfirmBlueLabelByReturnKey[i],
-  }, isDark)
-  for i in std.range(0, std.length(t9ConfirmBlueLabelByReturnKey) - 1)
+  } + params, isDark) + getKeyboardActionText(params),
 };
 
-local t9ConfirmBlueForegroundStyleConditions = [
-  {
-    conditionKey: '$returnKeyType',
-    conditionValue: [i],
-    styleName: t9ConfirmBlueTextStylePrefix + std.toString(i),
-  }
-  for i in std.range(0, std.length(t9ConfirmBlueLabelByReturnKey) - 1)
-];
+// 回车 / 确认键状态（Schema v2，三种键盘共用）：
+//   1. 浅色：输入框有内容（hasText，含未上屏编码）且回车类型不是「换行」(0) → 蓝色；
+//      深色不变蓝；allowBlue=false 时同样不变蓝（目前三种键盘都使用默认 true）。
+//   2. App 开启「空框禁用回车」(enablesReturnKeyAutomatically) 且当前为空（returnKeyEnabled: false）
+//      → 禁用并淡化文字。必须写在最后：多条 states 后者覆盖前者，否则蓝色会盖住禁用态。
+// 回车文字统一用 $returnKeyType，打字时元书会自动在「发送/换行…」和「确定」之间切换。
+local enterBlueReturnKeyTypes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+local newEnterButtonStates(isDark=false, allowBlue=true) =
+  (
+    if isDark || !allowBlue then []
+    else [
+      {
+        when: { hasText: true, returnKeyType: enterBlueReturnKeyTypes },
+        backgroundStyle: blueButtonBackgroundStyleName,
+        foregroundStyle: blueButtonForegroundStyleName,
+      },
+    ]
+  )
+  + [
+    {
+      when: { returnKeyEnabled: false },
+      disabled: true,
+      backgroundStyle: systemButtonBackgroundStyleName,
+      foregroundStyle: enterButtonDisabledForegroundStyleName,
+    },
+  ];
+
+// 回车 / 确认键的背景 / 前景 / states，各键盘生成回车键时合并到参数里
+local newEnterButtonStateParams(isDark=false, allowBlue=true) = {
+  backgroundStyle: systemButtonBackgroundStyleName,
+  foregroundStyle: enterButtonForegroundStyleName,
+  states: newEnterButtonStates(isDark, allowBlue),
+};
 
 
 // 文本文字系统功能键按钮前景样式
@@ -203,6 +212,57 @@ local newAssetImageSystemButtonForegroundStyle(isDark=false, params={}) =
   } + params, isDark);
 
 
+// 九键 Emoji 键的颜文字「^_^」：拆成左眼 ^、右眼 ^、嘴 _ 三层文字分别定位，
+// 两个 ^ 能贴近嘴巴，比单个 '^_^' 字符串更紧凑（单个字符串无法调整字距）。
+// spec 来自 Constants/Keyboard.libsonnet 的 t9RestInputButton.kaomoji。
+local kaomojiForegroundStyleNames(name) = [
+  name + 'ForegroundStyle',
+  name + 'KaomojiRightEyeForegroundStyle',
+  name + 'KaomojiMouthForegroundStyle',
+];
+
+local newKaomojiForegroundStyles(name, isDark=false, spec={}, isPortrait=true) =
+  local offset = if isPortrait then spec.eyeOffsetX.portrait else spec.eyeOffsetX.landscape;
+  local eye(x) = newTextSystemButtonForegroundStyle(isDark, {
+    text: '^',
+    fontSize: spec.eyeFontSize,
+    center: { x: x, y: spec.eyeY },
+  });
+  {
+    [name + 'ForegroundStyle']: eye(0.5 - offset),
+    [name + 'KaomojiRightEyeForegroundStyle']: eye(0.5 + offset),
+    [name + 'KaomojiMouthForegroundStyle']: newTextSystemButtonForegroundStyle(isDark, {
+      text: '_',
+      fontSize: spec.mouthFontSize,
+      center: { x: 0.5, y: spec.mouthY },
+    }),
+  };
+
+// Schema v2：把 v1 平铺在按键里的状态字段收进 uppercased / capsLocked / preediting 改写块。
+// Constants/Keyboard.libsonnet 里仍沿用 uppercasedStateAction / preeditStateAction 等参数名，
+// 只在这里转换成 v2 的输出格式；也可以直接传 preediting / states / disabled。
+local nonEmpty(obj) = std.length(std.objectFields(obj)) > 0;
+
+local newStateOverrides(params={}, uppercasedForegroundStyle=null) =
+  local uppercased =
+    (if std.objectHas(params, 'uppercasedStateAction') then { action: params.uppercasedStateAction } else {})
+    + (
+      if uppercasedForegroundStyle != null then { foregroundStyle: uppercasedForegroundStyle }
+      else if std.objectHas(params, 'uppercasedStateForegroundStyle') then { foregroundStyle: params.uppercasedStateForegroundStyle }
+      else {}
+    );
+  local capsLocked =
+    if std.objectHas(params, 'capsLockedStateForegroundStyle') then { foregroundStyle: params.capsLockedStateForegroundStyle } else {};
+  local preediting =
+    (if std.objectHas(params, 'preeditStateAction') then { action: params.preeditStateAction } else {})
+    + (if std.objectHas(params, 'preeditStateBackgroundStyle') then { backgroundStyle: params.preeditStateBackgroundStyle } else {})
+    + (if std.objectHas(params, 'preeditStateForegroundStyle') then { foregroundStyle: params.preeditStateForegroundStyle } else {})
+    + (if std.objectHas(params, 'preediting') then params.preediting else {});
+  (if nonEmpty(uppercased) then { uppercased: uppercased } else {})
+  + (if nonEmpty(capsLocked) then { capsLocked: capsLocked } else {})
+  + (if nonEmpty(preediting) then { preediting: preediting } else {})
+  + utils.extractProperties(params, ['states', 'disabled']);
+
 local newAlphabeticButton(name, isDark=false, params={}, needHint=true) =
   {
     [name]: utils.newBackgroundStyle(style=alphabeticButtonBackgroundStyleName)
@@ -212,10 +272,9 @@ local newAlphabeticButton(name, isDark=false, params={}, needHint=true) =
               else
                 utils.newForegroundStyle(style=name + 'ForegroundStyle')
             )
-            + (
-              if std.objectHas(params, 'uppercasedStateAction') then
-                utils.newForegroundStyle('uppercasedStateForegroundStyle', name + 'UppercaseForegroundStyle')
-              else {}
+            + newStateOverrides(
+              params,
+              if std.objectHas(params, 'uppercasedStateAction') then name + 'UppercaseForegroundStyle' else null
             )
             + (
               if needHint then
@@ -230,16 +289,11 @@ local newAlphabeticButton(name, isDark=false, params={}, needHint=true) =
                 'size',
                 'bounds',
                 'action',
-                'uppercasedStateAction',
                 'repeatAction',
-                'preeditStateAction',
                 'swipeUpAction',
                 'swipeDownAction',
                 'swipeLeftAction',
                 'swipeRightAction',
-                'capsLockedStateForegroundStyle',
-                'preeditStateForegroundStyle',
-                'notification',
               ]
             ),
   }
@@ -297,19 +351,14 @@ local newSystemButton(name, isDark=false, params={}) =
                 'size',
                 'bounds',
                 'action',
-                'uppercasedStateAction',
                 'repeatAction',
-                'preeditStateAction',
                 'swipeUpAction',
                 'swipeDownAction',
                 'swipeLeftAction',
                 'swipeRightAction',
-                'uppercasedStateForegroundStyle',
-                'capsLockedStateForegroundStyle',
-                'preeditStateForegroundStyle',
-                'notification',
               ]
-            ),
+            )
+            + newStateOverrides(params),
   }
   + {
     [name + 'ForegroundStyle']: (
@@ -323,37 +372,8 @@ local newSystemButton(name, isDark=false, params={}) =
   };
 
 
-// 回车键类型变化通知：只刷新文案（前往/搜索/发送/换行等），不改变按键颜色
-local returnKeyboardTypeChangedNotification = {
-  returnKeyTypeChangedNotification: {
-    notificationType: 'returnKeyType',
-    returnKeyType: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-    backgroundStyle: systemButtonBackgroundStyleName,
-    foregroundStyle: enterButtonForegroundStyleName,
-  },
-};
-
+// 空格键打字中显示「选定」（由 spaceButton 的 preediting 改写块引用）
 local commitCandidateForegroundStyleName = 'commitCandidateForegroundStyle';
-local preeditChangedForSpaceButtonNotification = {
-  preeditChangedForSpaceButtonNotification: {
-    notificationType: 'preeditChanged',
-    backgroundStyle: alphabeticButtonBackgroundStyleName,
-    foregroundStyle: commitCandidateForegroundStyleName,
-  },
-};
-
-// 九键确认键蓝色激活通知：
-// 监听预编辑文本出现（开始打拼音），命中后锁定蓝色样式。
-// 这样空格上屏、点候选字上屏都能处在这个蓝色状态。
-// 前景用条件样式按回车键类型选择文案，避免蓝色状态固定显示「确定」。
-local t9ConfirmBlueNotification = {
-  t9ConfirmBlueNotification: {
-    notificationType: 'preeditChanged',
-    lockedNotificationMatchState: true,
-    backgroundStyle: blueButtonBackgroundStyleName,
-    foregroundStyle: t9ConfirmBlueForegroundStyleConditions,
-  },
-};
 
 local newCommitCandidateForegroundStyle(isDark=false, params={}) = {
   [commitCandidateForegroundStyleName]: utils.newTextStyle({
@@ -387,9 +407,8 @@ local newT9PinyinCellStyles(isDark=false, fontSize=17) = {
   }, isDark),
 };
 
-// 九键 1 键在预编辑（正在输入拼音）时显示为「分隔」
+// 九键 1 键在预编辑（正在输入拼音）时显示为「分隔」（由 t9OneButton 的 preediting 改写块引用）
 local t9SeparatorForegroundStyleName = 't9SeparatorForegroundStyle';
-local t9OneButtonPreeditNotificationName = 't9OneButtonPreeditNotification';
 
 local newT9OneButtonPreeditStyles(isDark=false, fontSize=17) = {
   [t9SeparatorForegroundStyleName]: utils.newTextStyle({
@@ -398,13 +417,6 @@ local newT9OneButtonPreeditStyles(isDark=false, fontSize=17) = {
     fontSize: fontSize,
     text: '分隔',
   }, isDark),
-  [t9OneButtonPreeditNotificationName]: {
-    notificationType: 'preeditChanged',
-    backgroundStyle: alphabeticButtonBackgroundStyleName,
-    foregroundStyle: t9SeparatorForegroundStyleName,
-    action: { character: '1' },
-    swipeUpAction: { symbol: '1' },
-  },
 };
 
 
@@ -435,27 +447,27 @@ local newT9OneButtonPreeditStyles(isDark=false, fontSize=17) = {
   getKeyboardActionText: getKeyboardActionText,
 
   newSystemButton: newSystemButton,
+  kaomojiForegroundStyleNames: kaomojiForegroundStyleNames,
+  newKaomojiForegroundStyles: newKaomojiForegroundStyles,
 
+  enterButtonForegroundStyleName: enterButtonForegroundStyleName,
+  enterButtonDisabledForegroundStyleName: enterButtonDisabledForegroundStyleName,
   newEnterButtonForegroundStyle: newEnterButtonForegroundStyle,
+  newEnterButtonStateParams: newEnterButtonStateParams,
+  commitCandidateForegroundStyleName: commitCandidateForegroundStyleName,
   newCommitCandidateForegroundStyle: newCommitCandidateForegroundStyle,
 
-  // 九键确认键蓝色激活样式
+  // 回车 / 确认键蓝色样式（浅色有内容时使用）
   blueButtonBackgroundStyleName: blueButtonBackgroundStyleName,
   newBlueButtonBackgroundStyle: newBlueButtonBackgroundStyle,
-  t9ConfirmBlueTextStylePrefix: t9ConfirmBlueTextStylePrefix,
-  newT9ConfirmBlueTextStyles: newT9ConfirmBlueTextStyles,
-  t9ConfirmBlueForegroundStyleConditions: t9ConfirmBlueForegroundStyleConditions,
+  blueButtonForegroundStyleName: blueButtonForegroundStyleName,
+  newBlueButtonForegroundStyle: newBlueButtonForegroundStyle,
 
   // 九键横向拼音列表
   t9PinyinCellStyleName: t9PinyinCellStyleName,
   newT9PinyinCellStyles: newT9PinyinCellStyles,
 
   // 九键 1 键「分隔」状态
-  t9OneButtonPreeditNotificationName: t9OneButtonPreeditNotificationName,
+  t9SeparatorForegroundStyleName: t9SeparatorForegroundStyleName,
   newT9OneButtonPreeditStyles: newT9OneButtonPreeditStyles,
-
-  // notification
-  returnKeyboardTypeChangedNotification: returnKeyboardTypeChangedNotification,
-  t9ConfirmBlueNotification: t9ConfirmBlueNotification,
-  preeditChangedForSpaceButtonNotification: preeditChangedForSpaceButtonNotification,
 }

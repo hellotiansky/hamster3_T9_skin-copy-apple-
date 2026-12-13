@@ -97,11 +97,6 @@ local t9Button(isDark, button, badge, fontSize, preeditState=false, showBadge=tr
           else []
         ),
     }
-    + (
-      if preeditState then
-        { notification: [basicStyle.t9OneButtonPreeditNotificationName] }
-      else {}
-    )
     + {
       foregroundStyle:
         createButtonForegroundStyle(isDark, button {
@@ -244,7 +239,8 @@ local newKeyLayout(isDark=false, isPortrait=true) =
 
   + t9RowStyles(isPortrait)
 
-  + basicStyle.newT9OneButtonPreeditStyles(isDark, pinyinFontSize)
+  // 「分隔」与字母键同字号（拼音栏单元格仍用 pinyinFontSize）
+  + basicStyle.newT9OneButtonPreeditStyles(isDark, t9FontSize)
 
   // 数字键（1 键在预编辑状态显示「分隔」）
   + t9Button(isDark, params.keyboard.t9OneButton, params.keyboard.oneButton, t9FontSize, true, isPortrait=isPortrait)
@@ -309,26 +305,26 @@ local newKeyLayout(isDark=false, isPortrait=true) =
   + basicStyle.newSystemButton(
     params.keyboard.t9RestInputButton.name,
     isDark,
-    params.keyboard.t9RestInputButton.params,
+    params.keyboard.t9RestInputButton.params
+    + { foregroundStyle: basicStyle.kaomojiForegroundStyleNames(params.keyboard.t9RestInputButton.name) },
   )
+  // 颜文字 ^_^ 三层文字（覆盖 newSystemButton 自动生成的同名前景样式）
+  + basicStyle.newKaomojiForegroundStyles(
+    params.keyboard.t9RestInputButton.name,
+    isDark,
+    params.keyboard.t9RestInputButton.kaomoji,
+    isPortrait
+  )
+  // 打字中显示「重输」（由 t9RestInputButton 的 preediting 改写块引用）
   + {
-    t9ResetInputButtonPreeditNotification: {
-      notificationType: 'preeditChanged',
-      backgroundStyle: basicStyle.systemButtonBackgroundStyleName,
-      foregroundStyle: 't9ResetInputButtonPreeditForegroundStyle',
-    },
     t9ResetInputButtonPreeditForegroundStyle: basicStyle.newTextSystemButtonForegroundStyle(isDark, { text: '重输' }),
   }
   + basicStyle.newSystemButton(
     params.keyboard.t9ConfirmButton.name,
     isDark,
-    params.keyboard.t9ConfirmButton.params {
-      notification:
-        if isDark then
-          ['returnKeyTypeChangedNotification']
-        else
-          ['returnKeyTypeChangedNotification', 't9ConfirmBlueNotification'],
-    },
+    params.keyboard.t9ConfirmButton.params
+    // 浅色：有内容且非换行类型时变蓝；深色始终灰色；空框禁用（Schema v2 states）
+    + basicStyle.newEnterButtonStateParams(isDark)
   )
 
   // 底行：ABC（中/英） + 空格（选定）
@@ -605,10 +601,6 @@ local t9IdleToolbarLayout = [
     + basicStyle.newAlphabeticHintBackgroundStyle(isDark, { cornerRadius: 10 })
     + newKeyLayout(isDark, isPortrait)
     + basicStyle.newEnterButtonForegroundStyle(isDark, params.keyboard.enterButton.params)
-    + (if isDark then {} else basicStyle.newT9ConfirmBlueTextStyles(isDark))
-    + basicStyle.newCommitCandidateForegroundStyle(isDark, { text: '选定' })
-    // Notifications
-    + basicStyle.returnKeyboardTypeChangedNotification
-    + (if isDark then {} else basicStyle.t9ConfirmBlueNotification)
-    + basicStyle.preeditChangedForSpaceButtonNotification,
+    + (if isDark then {} else basicStyle.newBlueButtonForegroundStyle(isDark, params.keyboard.enterButton.params))
+    + basicStyle.newCommitCandidateForegroundStyle(isDark, { text: '选定' }),
 }
