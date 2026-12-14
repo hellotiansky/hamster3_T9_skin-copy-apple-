@@ -4,6 +4,8 @@ local keyboardParams = import '../Constants/Keyboard.libsonnet';
 local utils = import 'Utils.libsonnet';
 
 local buttonCornerRadius = 6;
+// 按键底部 1pt 阴影边（与 iOS 原生键盘一致）；改成 0 即恢复扁平
+local keyLowerEdgeHeight = 1;
 
 local getKeyboardActionText(params={}, key='action', isUppercase=false) =
   if std.objectHas(params, 'text') then
@@ -40,6 +42,10 @@ local newAlphabeticButtonBackgroundStyle(isDark=false, params={}) = {
     normalColor: colors.standardButtonBackgroundColor,
     highlightColor: colors.standardButtonHighlightedBackgroundColor,
     cornerRadius: buttonCornerRadius,
+    // 底部 1pt 阴影边，贴近 iOS 原生键盘略带立体感的键帽
+    normalLowerEdgeColor: colors.lowerEdgeOfButtonNormalColor,
+    highlightLowerEdgeColor: colors.lowerEdgeOfButtonHighlightColor,
+    lowerEdgeHeight: keyLowerEdgeHeight,
   } + params, isDark),
 };
 
@@ -112,6 +118,10 @@ local newSystemButtonBackgroundStyle(isDark=false, params={}) = {
     normalColor: colors.systemButtonBackgroundColor,
     highlightColor: colors.systemButtonHighlightedBackgroundColor,
     cornerRadius: buttonCornerRadius,
+    // 底部 1pt 阴影边，贴近 iOS 原生键盘略带立体感的键帽
+    normalLowerEdgeColor: colors.lowerEdgeOfButtonNormalColor,
+    highlightLowerEdgeColor: colors.lowerEdgeOfButtonHighlightColor,
+    lowerEdgeHeight: keyLowerEdgeHeight,
   } + params, isDark),
 };
 
@@ -139,6 +149,10 @@ local newBlueButtonBackgroundStyle(isDark=false, params={}) = {
     normalColor: colors.blueButtonBackgroundColor,
     highlightColor: colors.blueButtonHighlightedBackgroundColor,
     cornerRadius: buttonCornerRadius,
+    // 底部 1pt 阴影边，贴近 iOS 原生键盘略带立体感的键帽
+    normalLowerEdgeColor: colors.lowerEdgeOfButtonNormalColor,
+    highlightLowerEdgeColor: colors.lowerEdgeOfButtonHighlightColor,
+    lowerEdgeHeight: keyLowerEdgeHeight,
   } + params, isDark),
 };
 
