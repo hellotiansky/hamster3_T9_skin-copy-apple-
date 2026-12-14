@@ -45,7 +45,7 @@ local fonts = import 'Fonts.libsonnet';
         systemImageName: 'chevron.down',
         normalColor: colors.toolbarButtonForegroundColor,
         highlightColor: colors.toolbarButtonHighlightedForegroundColor,
-        fontSize: fonts.candidateStateButtonFontSize,
+        fontSize: 17,  // 与纵向候选的收回键同大
       },
     },
 
@@ -84,7 +84,7 @@ local fonts = import 'Fonts.libsonnet';
       returnButton: {
         action: { shortcut: '#candidatesBarStateToggle' },
         // 倒退箭头：语义上对应“退回横向候选栏”，呼应展开按钮的 chevron.forward
-        systemImageName: 'chevron.backward',
+        systemImageName: 'chevron.up',  // 与原生九键一致：收回用向上箭头
         normalColor: colors.toolbarButtonForegroundColor,
         highlightColor: colors.toolbarButtonHighlightedForegroundColor,
         fontSize: 15,

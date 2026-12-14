@@ -364,6 +364,17 @@ local t9TopArea(isDark=false, isPortrait=true) =
   local t9Toolbar = toolbar.new(isDark);
   local pinyinFontSize = if isPortrait then 20 else 17;
   local t9CandidateTextFontSize = if isPortrait then 18 else 16;
+  // 纵向候选展开态：每一行与横向候选词行等高，第一行正好落在横向候选词行的位置，
+  // 展开 / 收起时第一行候选不会变高。可用高度 = 候选词行 + 按键区高度，
+  // 按行高整除出行数，余下的高度放在底部留白。
+  local keyboardHeight = if isPortrait then params.keyboard.height.iPhone.portrait else params.keyboard.height.iPhone.landscape;
+  local verticalAreaHeight = m.candidatesRowHeight + keyboardHeight;
+  // 竖屏 6 行、横屏 5 行，行高都与横向候选词行相同（按行高整除）；
+  // 如果改成更多行导致行数 × 行高超出可用高度，行高改为按可用高度平分。
+  local verticalRows = if isPortrait then 6 else std.floor(verticalAreaHeight / m.candidatesRowHeight);
+  local verticalFitsNatural = verticalRows * m.candidatesRowHeight <= verticalAreaHeight;
+  local verticalRowHeight = if verticalFitsNatural then m.candidatesRowHeight else verticalAreaHeight / verticalRows;
+  local verticalBottomInset = if verticalFitsNatural then verticalAreaHeight - verticalRows * m.candidatesRowHeight else 0;
   // 常态与展开态共用的顶部三行
   local topRows = [
     {
@@ -422,6 +433,39 @@ local t9TopArea(isDark=false, isPortrait=true) =
     toolbarHeight: m.pinyinRowHeight + m.dividerHeight + m.dividerSpacerHeight + m.candidatesRowHeight,
     horizontalCandidatesStyle: t9Toolbar.horizontalCandidatesStyle { insets: t9TopZeroInsets },
     verticalCandidatesStyle: t9Toolbar.verticalCandidatesStyle { insets: t9TopZeroInsets },
+    // 行间横向分隔线与拼音栏下方的分隔线同色
+    verticalCandidates: t9Toolbar.verticalCandidates {
+      insets: { top: 0, left: 0, right: 0, bottom: verticalBottomInset },
+      maxRows: verticalRows,
+    } + utils.setColor('separatorColor', colors.t9PinyinDividerColor, isDark),
+    // 每个候选单元格上下留白 =（行高 − 文字行高约 19）÷ 2，单元格自然高度正好等于行高，
+    // 无论元书按行数平分还是按内容撑开，每一行都和第一行一样高。
+    verticalCandidateStyle: t9Toolbar.verticalCandidateStyle {
+      insets: { left: 6, right: 6, top: (verticalRowHeight - 19) / 2, bottom: (verticalRowHeight - 19) / 2 },
+    },
+    // 纵向候选右侧只保留一个「收回」键（与原生九键一致）：位置、宽度与横向候选栏的展开键相同，
+    // 高度等于候选词行，无底色，图标大小与展开键一致
+    t9VerticalReturnColumnStyle: { size: { width: t9Toolbar.expandButton.size.width } },
+    t9VerticalReturnButton: {
+      size: { height: m.candidatesRowHeight },
+      action: t9Toolbar.verticalReturnButtonStyle.action,
+      foregroundStyle: 't9VerticalReturnButtonForegroundStyle',
+    },
+    // 向上箭头，字号 17
+    t9VerticalReturnButtonForegroundStyle: t9Toolbar.verticalReturnButtonStyleForegroundStyle {
+      fontSize: 17,
+    },
+    // 横向候选栏展开键左侧的竖向细分隔线（收回键左侧不加，与原生一致）：宽同横向分隔线（0.5），上下各留 10
+    t9ExpandButtonDivider: {
+      size: { width: m.dividerHeight },
+      action: 'none',
+      backgroundStyle: 't9ExpandButtonDividerBackgroundStyle',
+    },
+    t9ExpandButtonDividerBackgroundStyle: utils.newGeometryStyle({
+      insets: { top: 10, bottom: 10 },
+      normalColor: colors.t9PinyinDividerColor,
+      highlightColor: colors.t9PinyinDividerColor,
+    }, isDark),
     horizontalCandidateStyle: t9Toolbar.horizontalCandidateStyle {
       textFontSize: t9CandidateTextFontSize,
     },
@@ -444,6 +488,7 @@ local t9TopArea(isDark=false, isPortrait=true) =
                 style: t9HorizontalCandidatesRowStyleName,
                 subviews: [
                   { Cell: 'horizontalCandidates' },
+                  { Cell: 't9ExpandButtonDivider' },
                   { Cell: 'expandButton' },
                 ],
               },
@@ -467,12 +512,10 @@ local t9TopArea(isDark=false, isPortrait=true) =
                   },
                   {
                     VStack: {
-                      style: 'verticalToolColumnStyle',
+                      style: 't9VerticalReturnColumnStyle',
                       subviews: [
-                        { Cell: 'verticalReturnButtonStyle' },
-                        { Cell: 'verticalBackspaceButtonStyle' },
-                        { Cell: 'verticalPageDownButtonStyle' },
-                        { Cell: 'verticalPageUpButtonStyle' },
+                        { Cell: 't9VerticalReturnButton' },
+                        { Cell: t9PinyinDividerSpacerName },
                       ],
                     },
                   },

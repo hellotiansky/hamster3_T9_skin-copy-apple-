@@ -67,7 +67,7 @@
   - 微信聊天框、Safari 搜索栏等要求「空框禁用回车」的输入框为空时，确认键变灰、文字变淡且不可点击，与系统键盘一致
 
 ### 候选栏
-- **纵向候选展开态**：候选词列表占左侧大部分宽度，右侧是一列竖排的 4 个圆角功能键，从上到下依次为返回 / 退格 / 下一页 / 上一页；「返回」用倒退箭头，呼应展开按钮的箭头方向。
+- **纵向候选展开态**：与原生九键一致，候选词每一行都和横向候选词行等高（竖屏 39.5pt / 横屏 36pt），第一行正好落在横向候选词行的位置，展开 / 收起时第一行不会变高；右侧只保留一个「收回」键（向上箭头 `chevron.up`，字号 17，与展开键的向下箭头对应），位置、宽度与横向候选栏的展开键相同、无底色，下方留空；横向候选栏的展开键左侧有一条竖向细分隔线，收回键左侧没有（与原生一致）。
 
 - **左侧「元书设置」按钮**：只在常态（未打字、还没有候选）显示，位于「123」键正上方（九键第 1 行 5 等分，宽度占比 0.2），放一个 SF Symbol `slider.horizontal.3` 图标按钮（字号 20pt），点击打开元书输入法内置的「键盘菜单」页面；按钮位于分隔线**下方**的候选词占位行，分隔线本身仍横向贯穿整个键盘宽度不被打断。背景用工具栏底色（几乎透明），不是字母键的白色/灰色按键块，图标与工具栏融为一体。一旦打字出现拼音栏和候选词，或展开成纵向候选列表，按钮会消失，不遮挡这些内容。仅 T9 拼音键盘有此按钮，数字键盘、26 键不受影响。
 
@@ -244,7 +244,7 @@ jsonnet -m . jsonnet/main.jsonnet
   - 这个项目没有像另一套皮肤那样在 `Toolbar.libsonnet` 里加开关，而是直接在 26 键的 `new()` 函数里用 `{ toolbarLayout: functionToolbarLayout }` 覆盖 `t9Keyboard.topArea()` 返回的默认空 `toolbarLayout`。
   - **重要**：功能图标必须放在 `toolbarLayout` 里，不能放在 `horizontalCandidatesLayout`——后者只有真的出现候选字时才会显示，26 键没有候选字，放进去会导致图标永远不可见。
   - 图标按钮背景、气泡背景分别复用 `functionToolbarButtonBackgroundStyle` 和字母键长按气泡同一套背景（`basicStyle.alphabeticHintBackgroundStyleName`），改配色从这两个样式改。
-- **纵向候选右侧按钮列**：`Constants/Keyboard.libsonnet` 的 `verticalCandidateStyle`（`toolColumnWidth` 列宽、`toolButtonInsets` 按键留白、`toolButtonCornerRadius` 圆角）。候选词区域变窄后，如果 `maxColumns`（当前 6）显得太挤，可以调成 5。
+- **纵向候选行高与收回键**：`T9Keyboard.libsonnet` 的 `t9TopArea`。行高取 `t9TopMetrics` 的 `candidatesRowHeight`，行数 = （候选词行 + 按键区高度）÷ 行高取整（竖屏 6 行、横屏 5 行），余数放在底部留白；收回键 `t9VerticalReturnButton` 列宽与展开键相同。`maxColumns`（当前 6）在 `Constants/Keyboard.libsonnet` 的 `verticalCandidateStyle`。
 - **分隔线颜色**：`Constants/Colors.libsonnet` 的 `t9PinyinDividerColor`；粗细为顶部行高里的 `dividerHeight`（0.5pt，2 倍屏上正好 1 像素）。
 - **九键常态工具栏**：`T9Keyboard.libsonnet` 的 `t9IdleToolbarLayout`。未打字时元书显示的是 `toolbarLayout`，这里用与横向候选相同的行结构，只放分隔线、其余行留空；改顶部行高时它会自动跟着变。
 
@@ -257,6 +257,16 @@ jsonnet -m . jsonnet/main.jsonnet
 - 发布包包含 `config.yaml`、`demo.png`、`README.md`、`light/`、`dark/`、`jsonnet/`。
 
 ## 版本更新
+
+- **v2.31**：纵向候选展开态改为与原生九键一致。
+  - 候选词每一行与横向候选词行等高（竖屏 39.5pt 共 6 行、横屏 36pt 共 5 行），第一行正好落在横向候选词行的位置，展开 / 收起时第一行候选不再变高。此前固定 5 行把可用高度平分，竖屏每行约 49pt。
+  - 右侧按钮列只保留「收回」键：去掉退格、下一页、上一页三个键；收回键位置、宽度（44）与横向候选栏的展开键相同，无底色，图标改为向上箭头 `chevron.up`（字号 17）。
+  - 横向候选栏展开键左侧加一条与拼音栏分隔线同色的竖向细分隔线（宽 0.5，上下各留 10）；纵向候选的收回键左侧不加，与原生一致。
+  - 横向候选栏展开键字号由 20 改为 17，与收回键一样大。
+  - 纵向候选每个单元格上下留白改为（行高 − 文字行高约 19）÷ 2（竖屏 10.25、横屏 8.5），单元格自然高度正好等于行高，每一行都和第一行一样高。
+  - 纵向候选行间的横向分隔线改为与拼音栏下方分隔线同色（浅色 `#8C8C8C`、深色 70% 黑）。
+  - 实现方式：`jsonnet/Components/T9Keyboard.libsonnet` 的 `t9TopArea` 按横竖屏计算 `verticalCandidates` 的 `maxRows` 和底部留白，新增 `t9VerticalReturnButton` / `t9VerticalReturnColumnStyle`，`verticalCandidatesLayout` 右侧列改用这两个节点。
+  - 涉及全部 12 份生成文件（三种键盘共用这套顶部区域）。
 
 - **v2.30**：皮肤规范从 Schema v1 迁移到 **Schema v2**，并按「输入框是否有内容」重做回车 / 确认键变蓝。
   - `config.yaml` 声明 `schemaVersion: 2`，元书导入时不再触发 v1 → v2 自动升级，也不会生成 `.old` 备份。
