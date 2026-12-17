@@ -62,7 +62,7 @@ local t9PinyinDividerSpacerBackgroundStyleName = 't9PinyinDividerSpacerBackgroun
 
 local t9RowStyles(isPortrait) = {
   [t9KeyRowStyleName]: {
-    size: { height: if isPortrait then 55.5 else 41 },
+    size: { height: if isPortrait then 55.75 else 41 },
   },
   [t9BottomLeftStyleName]: {
     size: { width: { percentage: 0.2 } },
@@ -351,10 +351,10 @@ local newKeyLayout(isDark=false, isPortrait=true) =
 //    在 T9 打字中切到其他键盘时候选词也有地方显示，不会叠到按键上。
 local t9TopMetrics(isPortrait) = {
   preeditHeight: if isPortrait then 30 else 26,
-  pinyinRowHeight: if isPortrait then 36 else 31.5,
+  pinyinRowHeight: 31.5,  // 分隔线距键盘顶 31.5，与原生九键一致
   dividerHeight: 0.5,
-  dividerSpacerHeight: 4,
-  candidatesRowHeight: if isPortrait then 39.5 else 36,
+  dividerSpacerHeight: if isPortrait then 3.5 else 4,  // 竖屏：分隔线到候选词行顶 3.5，第一行（含这段）48，其余行 44.5，与原生纵向候选一致
+  candidatesRowHeight: if isPortrait then 44.5 else 36,  // 竖屏 44.5：横向候选词行、纵向候选每一行同高（原生约 45）
 };
 
 local t9TopZeroInsets = { top: 0, left: 0, bottom: 0, right: 0 };
@@ -627,9 +627,11 @@ local t9IdleToolbarLayout = [
   topArea: t9TopArea,
 
   new(isDark=false, isPortrait=true):
+    // 竖屏上下留白 3.4：按键行高 55.75，键面（含底部 1pt 阴影）约 50pt、上下排间隙约 6pt，与原生九键一致；
+    // 只改九键，26 键和数字键盘仍用全局的 3。
     local insets =
       if isPortrait then
-        params.keyboard.button.backgroundInsets.iPhone.portrait
+        params.keyboard.button.backgroundInsets.iPhone.portrait + { top: 3.4, bottom: 3.4 }
       else
         params.keyboard.button.backgroundInsets.iPhone.landscape;
 

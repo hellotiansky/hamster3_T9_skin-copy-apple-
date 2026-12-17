@@ -12,13 +12,13 @@
   | 区域 | 竖屏 | 横屏 |
   |---|---|---|
   | 预编辑区（显示输入的拼音） | 30 | 26 |
-  | 拼音栏 | 36 | 31.5 |
+  | 拼音栏 | 31.5 | 31.5 |
   | 分隔线（较淡，常态也显示） | 0.5 | 0.5 |
-  | 间隔 | 4 | 4 |
-  | 横向候选词栏 | 39.5 | 36 |
+  | 间隔 | 3.5 | 4 |
+  | 横向候选词栏 | 44.5 | 36 |
   | **工具栏合计** | **80** | **72** |
 
-- **按键区**：4 行，每行竖屏 55.5、横屏 41（合计 222 / 164）。
+- **按键区**：4 行，每行竖屏 55.75、横屏 41（合计 223 / 164）。
 - **展开候选不跳动**：点候选词栏右侧的 `⌄` 展开全部候选时，顶部拼音栏与常态使用完全相同的行高和位置，展开 / 收起时不会被压缩或跳动，展开后仍可点选拼音。
 - **手势约定**：按键正上方的灰色小字 = 上滑，正下方的灰色小字 = 下滑，中间大字 = 点击。T9 拼音键盘与 26 键英文键盘统一遵循这一约定；上滑多为数字和位置偏高的符号（`"` `'`），下滑多为位置偏低的标点（`,` `;` `_`）。
 - **编辑操作**：T9 九键靠滑动完成光标移动、全选、复制、粘贴、剪切、清空、撤销、换行，九键的清空 / 撤销在删除键上滑 / 下滑，详见该键盘的说明；26 键英文键盘改为顶部**功能图标工具栏**（见「26 键顶部功能工具栏」一节），不再绑定在字母键的下滑手势上。
@@ -223,7 +223,7 @@ jsonnet -m . jsonnet/main.jsonnet
 ### 常用调整项
 
 - **顶部区域行高**：`T9Keyboard.libsonnet` 的 `t9TopMetrics`。工具栏高度自动等于各行之和，常态与展开态、三种键盘同时生效。
-- **按键区行高**：`T9Keyboard.libsonnet` 的 `t9KeyRowStyle`（竖屏 55.5 / 横屏 41）；数字键盘和 26 键的按键区高度在 `Constants/Keyboard.libsonnet` 的 `keyboard.height`（222 / 164）。两处需保持一致。
+- **按键区行高**：`T9Keyboard.libsonnet` 的 `t9KeyRowStyle`（竖屏 55.75 / 横屏 41）；数字键盘和 26 键的按键区高度在 `Constants/Keyboard.libsonnet` 的 `keyboard.height`（223 / 164）。两处需保持一致。
 - **回车 / 确认键颜色与禁用**：`BasicStyle.libsonnet` 的 `newEnterButtonStateParams(isDark, allowBlue)`，三种键盘共用。
   - `enterBlueReturnKeyTypes`：哪些回车类型在有内容时变蓝，默认除 `0`（换行）外全部；`returnKeyType` 数字含义见元书 v2 文档的对照表。
   - 深色模式不变蓝由 `isDark` 判断；某个键盘不想变蓝时，调用处传 `allowBlue=false` 即可（目前三种键盘都变蓝）。
@@ -259,6 +259,17 @@ jsonnet -m . jsonnet/main.jsonnet
 ## 版本更新
 
 > 说明：v2.19 起的记录按 GitHub Release 的实际版本号编号，同一次发布里的多项改动合并在同一条下。
+
+- **v2.29**：九键键盘按原生九键截图对齐按键区高度和按键尺寸（竖屏）。
+  - 按键区高度由 222 改为 223（行高 55.5 → 55.75），键盘总高度增加 1pt；九键、数字键盘、26 键三种键盘共用，仍保持等高。纵向候选底部留白随之由 24.5 变为 25.5。
+  - 九键按键背景上下留白由 3 改为 3.4（左右不变）：键面（含底部 1pt 阴影）约 50pt，上下排按键间隙约 6pt。26 键和数字键盘的留白不变。
+  - 实现方式：`Constants/Keyboard.libsonnet` 的 `keyboard.height.iPhone.portrait`；`Components/T9Keyboard.libsonnet` 的 `t9KeyRowStyle` 行高和 `new()` 里竖屏的按键背景 `insets`。
+  - 涉及六份生成文件（`light/` 与 `dark/` 的 `portraitPinyin.yaml`、`portraitNumeric.yaml`、`alphabeticPortrait.yaml`）；横屏不变。
+  - 竖屏拼音栏高度由 36 改为 31.5，分隔线上移 4.5pt，距键盘顶 31.5pt，与原生九键打拼音时一致；分隔线下方的间隔由 4 改为 8.5，所以候选词行位置、工具栏总高（80）都不变。横屏不变。
+  - 实现方式：`T9Keyboard.libsonnet` 的 `t9TopMetrics`（`pinyinRowHeight`、`dividerSpacerHeight`），同样涉及上面六份生成文件。
+  - 纵向候选行高按原生九键截图对齐（竖屏）：原生第一行（分隔线到第一条行间线）约 48pt，下面每行约 45pt。现在候选词行（横向、纵向每一行）统一为 44.5pt，分隔线下方的间隔改为 3.5pt，所以第一行两线间距 48pt、其余各行 44.5pt（此前是 48 对 39.5，差距过大）；竖屏仍是 6 行，工具栏总高 80 不变，纵向候选底部留白 0.5，单元格上下留白 12.75。
+  - 实现方式：`T9Keyboard.libsonnet` 的 `t9TopMetrics`（`dividerSpacerHeight`、`candidatesRowHeight`），其余由它自动推导；横屏不变。
+  - 注意：横向候选词高亮框随行高变高（44.5pt），原生约 36.5pt；纵向第一行的高亮框同样是整行高。
 
 - **v2.28**：键盘菜单（元书设置）按钮图标由 `slider.horizontal.3`（滑杆）改为 `circle.grid.3x3`（3×3 圆点网格），九键与 26 键顶部工具栏都已更换，点击动作仍为 `#keyboardMenu`，字号 20 不变。
   - 实现方式：`jsonnet/Components/T9Keyboard.libsonnet` 的 `t9SettingsButtonForegroundStyle` 和 `jsonnet/Components/AlphabeticKeyboard.libsonnet` 的设置按钮前景样式 中 `systemImageName` 改为 `circle.grid.3x3`。

@@ -94,7 +94,7 @@ local fonts = import 'Fonts.libsonnet';
   keyboard: {
     height: {
       iPhone: {
-        portrait: 222,  // 55.5 * 4
+        portrait: 223,  // 55.75 * 4（原生九键每行约 55.75）
         landscape: 164,  // 41 * 4
       },
       iPad: {
