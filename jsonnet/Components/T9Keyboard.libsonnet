@@ -6,7 +6,7 @@ local preedit = import 'Preedit.libsonnet';
 local toolbar = import 'Toolbar.libsonnet';
 local utils = import 'Utils.libsonnet';
 
-// 上滑角标（数字）放在键面正上方居中，下滑提示（行首 / 复制 …）放在正下方居中，上下对称。
+// 上滑角标（数字）放在键面正上方居中；下滑提示（目前只有 1 键的 ？）放在正下方居中，上下对称。
 // 横屏按键较矮，上下两行稍微往外推，避免压到中间的字母。
 local t9BadgeY(isPortrait) =
   if isPortrait then { top: 0.2, bottom: 0.8 } else { top: 0.18, bottom: 0.82 };
@@ -531,61 +531,104 @@ local t9TopArea(isDark=false, isPortrait=true) =
 
 
 
-// MARK: - T9 工具栏左侧「元书设置」按钮
-// 仅用于 T9 拼音键盘（数字键盘、26 键复用 topArea 但不挂这个按钮）。点击打开元书输入法
-// 内置的「键盘菜单」页面（符号栏/切换输入法/Emoji/方案切换/常用语/剪贴板/脚本/设置…的
-// 图标网格），对应官方 shortcut `#keyboardMenu`。只在常态（未打字、还没有候选）工具栏
-// 显示，位于分隔线下方、候选词占位行（紧贴按键区上方），水平对齐下方的「123」键；
-// 打字出现候选和展开候选时仍使用原始布局，不带这个按钮，避免遮挡拼音音节栏和候选词栏。
+// MARK: - 常态工具栏（九键、数字键盘、26 键共用）
+// 只在常态（未打字、还没有候选）显示，位于分隔线下方的候选词占位行（紧贴按键区上方）；
+// 打字出现候选、展开纵向候选时由候选布局盖住，不遮挡拼音栏和候选词。
+// 从左到右 8 个图标等宽排列（每个占 1/8）：
+//   键盘菜单、行首、Tab、常用语、剪贴板、换行、行尾、收起键盘
+// 键盘菜单 `#keyboardMenu`；常用语 / 剪贴板与键盘菜单里的同名子菜单一致（`#showPhraseView` /
+// `#showPasteboardView`，需要开启「完全访问」）；行首 / Tab / 换行 / 行尾的图标沿用 26 键原来的图标。
+// 图标项写 systemImageName；也支持写 text 显示文字（字号 toolbarTextFontSize）。
+// 背景用工具栏底色（几乎透明），图标融入工具栏；中间 6 个功能图标按下时弹气泡显示文字说明，
+// 键盘菜单、收起键盘不弹气泡。
+// 原来九键 2–9 键下滑的 Tab / 粘贴 / 换行 / 行首 / 行尾 / 全选 / 剪切 / 复制已全部去掉，
+// 全选、复制、粘贴、剪切不再保留。
+local toolbarIconWidth = { percentage: 0.125 };
+// 工具栏图标 / 文字字号：比按键略小，不抢按键的视觉重心（原为图标 20、Tab 文字 17）
+local toolbarIconFontSize = 17;
+local toolbarTextFontSize = 15;
 local t9SettingsButtonName = 't9SettingsButton';
-local newT9SettingsButton(isDark) = {
-  [t9SettingsButtonName]: {
-    // 固定宽度，与九键第 1 行「123」键的宽度比例一致（5 等分，约 0.2）。
-    size: { width: { percentage: 0.2 } },
-    // 背景用工具栏底色（几乎透明），不用字母键的白色/灰色按键色块，让图标融入工具栏背景。
-    backgroundStyle: basicStyle.keyboardBackgroundStyleName,
-    foregroundStyle: t9SettingsButtonName + 'ForegroundStyle',
-    action: { shortcut: '#keyboardMenu' },
-  },
-  [t9SettingsButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
-    systemImageName: 'circle.grid.3x3',
-    // 图标在格内靠左，比居中更贴近键盘左边缘（x 为 0.5 即居中；按键可点范围不变）
-    center: { x: 0.3, y: 0.5 },
-    normalColor: colors.toolbarButtonForegroundColor,
-    highlightColor: colors.toolbarButtonHighlightedForegroundColor,
-    fontSize: fonts.toolbarButtonImageFontSize,
-  }, isDark),
-};
-
-// MARK: - T9 工具栏右侧「收起键盘」按钮
-// 仅用于 T9 拼音键盘常态工具栏，与左侧「元书设置」按钮对称。点击收起键盘（标准动作
-// dismissKeyboard）。位于分隔线下方候选词占位行的最右侧，水平对齐下方九键第 1 行的
-// 「退格」键（同样是 5 等分的最后一列，宽度比例约 0.2）。
 local t9DismissButtonName = 't9DismissButton';
-local newT9DismissButton(isDark) = {
-  [t9DismissButtonName]: {
-    // 固定宽度，与九键第 1 行「退格」键的宽度比例一致（5 等分，约 0.2）。
-    size: { width: { percentage: 0.2 } },
-    // 背景同样用工具栏底色，与左侧设置按钮风格一致。
-    backgroundStyle: basicStyle.keyboardBackgroundStyleName,
-    foregroundStyle: t9DismissButtonName + 'ForegroundStyle',
-    action: 'dismissKeyboard',
-  },
-  [t9DismissButtonName + 'ForegroundStyle']: utils.newSystemImageStyle({
-    systemImageName: 'keyboard.chevron.compact.down',
-    // 图标在格内靠右，比居中更贴近键盘右边缘（x 为 0.5 即居中；按键可点范围不变）
-    center: { x: 0.7, y: 0.5 },
+local toolbarFunctionIcons = [
+  { name: 'toolbarLineStartButton', systemImageName: 'arrow.left.to.line', action: { shortcut: '#行首' }, hintText: '行首' },
+  { name: 'toolbarTabButton', systemImageName: 'increase.indent', action: 'tab', hintText: 'Tab' },
+  { name: 'toolbarPhraseButton', systemImageName: 'doc.plaintext', action: { shortcut: '#showPhraseView' }, hintText: '常用语' },
+  { name: 'toolbarPasteboardButton', systemImageName: 'arrow.down.doc', action: { shortcut: '#showPasteboardView' }, hintText: '剪贴板' },
+  { name: 'toolbarNewlineButton', systemImageName: 'return.left', action: { shortcut: '#换行' }, hintText: '换行' },
+  { name: 'toolbarLineEndButton', systemImageName: 'arrow.right.to.line', action: { shortcut: '#行尾' }, hintText: '行尾' },
+];
+local toolbarHintSize = { width: 56, height: 40 };
+
+local newToolbarImageStyle(isDark, systemImageName, extra={}) =
+  utils.newSystemImageStyle({
+    systemImageName: systemImageName,
     normalColor: colors.toolbarButtonForegroundColor,
     highlightColor: colors.toolbarButtonHighlightedForegroundColor,
-    fontSize: fonts.toolbarButtonImageFontSize,
-  }, isDark),
-};
+    fontSize: toolbarIconFontSize,
+  } + extra, isDark);
 
-// 九键常态（没有输入拼音、还没有候选）时显示的工具栏：
-// 行结构、行高与打字时的横向候选完全相同，只是音节栏和候选词栏留空，
-// 这样分隔线在刚打开键盘时就常态显示（与 iOS 原生九键一致），开始打字后位置也不会跳动。
-// （只用于九键；数字键盘、26 键通过 topArea 复用顶部区域，常态工具栏保持空白）
-local t9IdleToolbarLayout = [
+// withHint：中间 6 个图标是否带按下气泡。数字键盘传 false：实测元书在数字键盘上显示
+// 工具栏气泡时整块键盘区会变成空白（松手恢复），所以数字键盘工具栏不弹气泡。
+local newToolbarButtons(isDark=false, withHint=true) =
+  {
+    // 键盘菜单：图标在格内略靠左（x 0.48），与改版前距键盘左边缘的位置一致
+    [t9SettingsButtonName]: {
+      size: { width: toolbarIconWidth },
+      backgroundStyle: basicStyle.keyboardBackgroundStyleName,
+      foregroundStyle: t9SettingsButtonName + 'ForegroundStyle',
+      action: { shortcut: '#keyboardMenu' },
+    },
+    [t9SettingsButtonName + 'ForegroundStyle']:
+      newToolbarImageStyle(isDark, 'circle.grid.3x3', { center: { x: 0.48, y: 0.5 } }),
+    // 收起键盘：图标在格内略靠右（x 0.52），与改版前距键盘右边缘的位置一致
+    [t9DismissButtonName]: {
+      size: { width: toolbarIconWidth },
+      backgroundStyle: basicStyle.keyboardBackgroundStyleName,
+      foregroundStyle: t9DismissButtonName + 'ForegroundStyle',
+      action: 'dismissKeyboard',
+    },
+    [t9DismissButtonName + 'ForegroundStyle']:
+      newToolbarImageStyle(isDark, 'keyboard.chevron.compact.down', { center: { x: 0.52, y: 0.5 } }),
+  }
+  + std.foldl(
+    function(acc, icon)
+      acc + {
+        [icon.name]: {
+          size: { width: toolbarIconWidth },
+          backgroundStyle: basicStyle.keyboardBackgroundStyleName,
+          foregroundStyle: icon.name + 'ForegroundStyle',
+          action: icon.action,
+        } + (if withHint then { hintStyle: icon.name + 'HintStyle' } else {}),
+        [icon.name + 'ForegroundStyle']:
+          if std.objectHas(icon, 'text') then
+            utils.newTextStyle({
+              text: icon.text,
+              fontSize: toolbarTextFontSize,
+              normalColor: colors.toolbarButtonForegroundColor,
+              highlightColor: colors.toolbarButtonHighlightedForegroundColor,
+            }, isDark)
+          else
+            newToolbarImageStyle(isDark, icon.systemImageName),
+      } + (if withHint then {
+        [icon.name + 'HintStyle']: {
+          size: toolbarHintSize,
+          backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
+          foregroundStyle: icon.name + 'HintForegroundStyle',
+        },
+        [icon.name + 'HintForegroundStyle']: utils.newTextStyle({
+          text: icon.hintText,
+          fontSize: fonts.toolbarButtonTextFontSize,
+          fontWeight: 'medium',
+          normalColor: colors.standardCalloutForegroundColor,
+        }, isDark),
+      } else {}),
+    toolbarFunctionIcons,
+    {}
+  );
+
+// 常态工具栏布局：行结构、行高与打字时的横向候选完全相同，开始打字后位置不跳动。
+// showDivider：九键显示拼音栏与候选词栏之间的分隔线（与 iOS 原生九键一致）；数字键盘、26 键不显示。
+local newToolbarLayout(showDivider=true) = [
   {
     VStack: {
       subviews: [
@@ -598,7 +641,7 @@ local t9IdleToolbarLayout = [
         {
           HStack: {
             style: t9PinyinDividerRowStyleName,
-            subviews: [{ Cell: t9PinyinDividerName }],
+            subviews: [{ Cell: if showDivider then t9PinyinDividerName else t9PinyinDividerSpacerName }],
           },
         },
         {
@@ -610,11 +653,9 @@ local t9IdleToolbarLayout = [
         {
           HStack: {
             style: t9HorizontalCandidatesRowStyleName,
-            subviews: [
-              { Cell: t9SettingsButtonName },
-              { Cell: t9PinyinDividerSpacerName },
-              { Cell: t9DismissButtonName },
-            ],
+            subviews: [{ Cell: t9SettingsButtonName }]
+                      + [{ Cell: icon.name } for icon in toolbarFunctionIcons]
+                      + [{ Cell: t9DismissButtonName }],
           },
         },
       ],
@@ -625,6 +666,9 @@ local t9IdleToolbarLayout = [
 {
   // 顶部区域，供数字键盘、26 键复用，保证三种键盘总高度一致
   topArea: t9TopArea,
+  // 常态工具栏（8 个图标），供数字键盘、26 键复用
+  toolbarLayout: newToolbarLayout,
+  toolbarButtons: newToolbarButtons,
 
   new(isDark=false, isPortrait=true):
     // 竖屏上下留白 3.4：按键行高 55.75，键面（含底部 1pt 阴影）约 50pt、上下排间隙约 6pt，与原生九键一致；
@@ -636,12 +680,9 @@ local t9IdleToolbarLayout = [
         params.keyboard.button.backgroundInsets.iPhone.landscape;
 
     t9TopArea(isDark, isPortrait)
-    // 常态（未打字）也显示拼音栏与候选词栏之间的分隔线
-    + { toolbarLayout: t9IdleToolbarLayout }
-    // 常态工具栏左侧「元书设置」按钮（见上面 newT9SettingsButton）
-    + newT9SettingsButton(isDark)
-    // 常态工具栏右侧「收起键盘」按钮（见上面 newT9DismissButton）
-    + newT9DismissButton(isDark)
+    // 常态工具栏：分隔线常显，下方一行 8 个图标（见上面 newToolbarLayout / newToolbarButtons）
+    + { toolbarLayout: newToolbarLayout(true) }
+    + newToolbarButtons(isDark)
     + basicStyle.newKeyboardBackgroundStyle(isDark)
     + basicStyle.newAlphabeticButtonBackgroundStyle(isDark, { insets: insets })
     + basicStyle.newAlphabeticButtonHintStyle(isDark)

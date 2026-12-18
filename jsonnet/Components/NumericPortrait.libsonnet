@@ -290,6 +290,10 @@ local extraParams = {
     // 与 T9 拼音键盘共用顶部区域（预编辑 + 音节栏 + 候选词栏），三种键盘总高度一致，
     // 从 T9 按「123」切换时没有高度落差。
     t9Keyboard.topArea(isDark, isPortrait)
+    // 常态工具栏：与九键、26 键相同的 8 个图标（不显示分隔线），三种键盘切换时顶部一致；
+    // 不带按下气泡（元书在数字键盘上显示工具栏气泡时整块键盘区会变空白）
+    + { toolbarLayout: t9Keyboard.toolbarLayout(false) }
+    + t9Keyboard.toolbarButtons(isDark, false)
     + narrowVStackStyle.style
     + wideVStackStyle.style
     + basicStyle.newKeyboardBackgroundStyle(isDark)

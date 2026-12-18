@@ -395,7 +395,7 @@ local fonts = import 'Fonts.libsonnet';
       },
     },
 
-    // T9 按键
+    // T9 按键（2–9 键不再有下滑功能：行首 / Tab / 换行 / 行尾移到常态工具栏，全选 / 复制 / 粘贴 / 剪切去掉）
     t9OneButton: {
       name: 't9OneButton',
       params: {
@@ -422,9 +422,6 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '2' },
         swipeUpAction: { symbol: '2' },
-        // 下滑：Tab（键面下方显示文字 Tab，与 26 键 o 键一致）
-        swipeDownAction: 'tab',
-        swipeDownText: 'Tab',
         text: 'A\u2009B\u2009C',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -434,9 +431,6 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '3' },
         swipeUpAction: { symbol: '3' },
-        // 下滑：粘贴
-        swipeDownAction: { shortcut: '#paste' },
-        swipeDownText: '粘贴',
         text: 'D\u2009E\u2009F',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -446,9 +440,6 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '4' },
         swipeUpAction: { symbol: '4' },
-        // 下滑：换行
-        swipeDownAction: { shortcut: '#换行' },
-        swipeDownText: '换行',
         text: 'G\u2009H\u2009I',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -458,9 +449,6 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '5' },
         swipeUpAction: { symbol: '5' },
-        // 下滑：光标到行首
-        swipeDownAction: { shortcut: '#行首' },
-        swipeDownText: '行首',
         text: 'J\u2009K\u2009L',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -470,9 +458,6 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '6' },
         swipeUpAction: { symbol: '6' },
-        // 下滑：光标到行尾
-        swipeDownAction: { shortcut: '#行尾' },
-        swipeDownText: '行尾',
         text: 'M\u2009N\u2009O',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -482,9 +467,6 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '7' },
         swipeUpAction: { symbol: '7' },
-        // 下滑：全选
-        swipeDownAction: { shortcut: '#selectText' },
-        swipeDownText: '全选',
         text: 'P\u2009Q\u2009R\u2009S',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -494,9 +476,6 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '8' },
         swipeUpAction: { symbol: '8' },
-        // 下滑：剪切
-        swipeDownAction: { shortcut: '#cut' },
-        swipeDownText: '剪切',
         text: 'T\u2009U\u2009V',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
@@ -506,9 +485,6 @@ local fonts = import 'Fonts.libsonnet';
       params: {
         action: { character: '9' },
         swipeUpAction: { symbol: '9' },
-        // 下滑：复制
-        swipeDownAction: { shortcut: '#copy' },
-        swipeDownText: '复制',
         text: 'W\u2009X\u2009Y\u2009Z',  // 字母间加窄空格（U+2009），字距比普通空格小，接近原生九键
         fontSize: fonts.t9ButtonTextFontSize,
       },
