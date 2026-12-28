@@ -308,6 +308,7 @@ local newAlphabeticButton(name, isDark=false, params={}, needHint=true) =
                 'swipeDownAction',
                 'swipeLeftAction',
                 'swipeRightAction',
+                'hintSymbolsGridStyle',
               ]
             ),
   }
@@ -370,6 +371,7 @@ local newSystemButton(name, isDark=false, params={}) =
                 'swipeDownAction',
                 'swipeLeftAction',
                 'swipeRightAction',
+                'hintSymbolsGridStyle',
               ]
             )
             + newStateOverrides(params),

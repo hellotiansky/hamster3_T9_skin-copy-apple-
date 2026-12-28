@@ -226,6 +226,47 @@ local alphabeticKeyboardLayout = {
 };
 
 
+// 「1」键长按符号网格：苹果原生九键「，。？！」效果（字段 hintSymbolsGridStyle，写法取自元书官方皮肤示例）。
+// 手指按住不移动松手＝按钮自身的点击动作（逗号）；拖到其他格子松手＝输入该格子的符号，替换掉逗号。
+local newT9OneButtonSymbolsGrid(isDark=false) = {
+  t9OneButtonGridStyle: {
+    backgroundStyle: basicStyle.alphabeticHintBackgroundStyleName,
+    selectedBackgroundStyle: 't9OneButtonGridSelectedStyle',
+    insets: { top: 4, left: 4, right: 4, bottom: 4 },
+    size: { width: 32, height: 38 },
+    spacing: { horizontal: 2, vertical: 2 },
+    moveStep: { horizontal: 24, vertical: 24 },
+    moveThreshold: 8,
+    offset: { x: 0, y: 0 },
+    // 预选中第 0 格（逗号），与按钮自身默认点击动作一致
+    selected: { col: 0, row: 0 },
+    symbolRows: [
+      ['t9OneButtonGridCell0', 't9OneButtonGridCell1', 't9OneButtonGridCell2', 't9OneButtonGridCell3'],
+    ],
+  },
+  t9OneButtonGridSelectedStyle: utils.newGeometryStyle({
+    cornerRadius: 6,
+    normalColor: colors.blueButtonBackgroundColor,
+    highlightColor: colors.blueButtonBackgroundColor,
+  }, isDark),
+  t9OneButtonGridCell0: { action: { symbol: '，' }, foregroundStyle: 't9OneButtonGridCell0Label' },
+  t9OneButtonGridCell0Label: utils.newTextStyle({
+    text: '，', fontSize: 18, normalColor: colors.standardCalloutForegroundColor, highlightColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+  t9OneButtonGridCell1: { action: { symbol: '。' }, foregroundStyle: 't9OneButtonGridCell1Label' },
+  t9OneButtonGridCell1Label: utils.newTextStyle({
+    text: '。', fontSize: 18, normalColor: colors.standardCalloutForegroundColor, highlightColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+  t9OneButtonGridCell2: { action: { symbol: '？' }, foregroundStyle: 't9OneButtonGridCell2Label' },
+  t9OneButtonGridCell2Label: utils.newTextStyle({
+    text: '？', fontSize: 18, normalColor: colors.standardCalloutForegroundColor, highlightColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+  t9OneButtonGridCell3: { action: { symbol: '#' }, foregroundStyle: 't9OneButtonGridCell3Label' },
+  t9OneButtonGridCell3Label: utils.newTextStyle({
+    text: '#', fontSize: 18, normalColor: colors.standardCalloutForegroundColor, highlightColor: colors.standardCalloutForegroundColor,
+  }, isDark),
+};
+
 local newKeyLayout(isDark=false, isPortrait=true) =
   local baseHeight = if isPortrait then params.keyboard.height.iPhone.portrait else params.keyboard.height.iPhone.landscape;
   local t9FontSize = if isPortrait then fonts.t9ButtonTextFontSize else fonts.t9ButtonLandscapeTextFontSize;
@@ -242,8 +283,14 @@ local newKeyLayout(isDark=false, isPortrait=true) =
   // 「分隔」与字母键同字号（拼音栏单元格仍用 pinyinFontSize）
   + basicStyle.newT9OneButtonPreeditStyles(isDark, t9FontSize)
 
+  // 「1」键长按符号网格（，。？！）
+  + newT9OneButtonSymbolsGrid(isDark)
+
   // 数字键（1 键在预编辑状态显示「分隔」）
   + t9Button(isDark, params.keyboard.t9OneButton, params.keyboard.oneButton, t9FontSize, true, isPortrait=isPortrait)
+  // 单独缩小「1」键主文字字号（全角 ，。？# 四个字符比字母组更宽，缩小字号让它们看起来紧凑一些；
+  // 不影响上方数字角标、下方下滑提示，它们是独立的样式）
+  + { t9OneButtonForegroundStyle+: { fontSize: 13 } }
   + t9Button(isDark, params.keyboard.t9TwoButton, params.keyboard.twoButton, t9FontSize, isPortrait=isPortrait)
   + t9Button(isDark, params.keyboard.t9ThreeButton, params.keyboard.threeButton, t9FontSize, isPortrait=isPortrait)
   + t9Button(isDark, params.keyboard.t9FourButton, params.keyboard.fourButton, t9FontSize, isPortrait=isPortrait)
